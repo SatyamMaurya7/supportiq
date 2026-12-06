@@ -4,6 +4,10 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { prisma } from "@supportiq/db";
+import { getSecret } from "./lib/jwt";
+import { authRouter } from "./modules/auth/auth.routes";
+
+getSecret(); // JWT_SECRET sahi nahi hai to server start hi nahi hoga
 
 const app = express();
 
@@ -21,5 +25,15 @@ app.get("/health", async (_req, res) => {
   }
 });
 
+app.use("/auth", authRouter);
+
+// Unexpected errors: stack trace client ko nahi jayega
+app.use(
+  (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+);
+
 const port = Number(process.env.API_PORT ?? 4000);
-app.listen(port, () => console.log(`API running on http://localhost:${port}`)); 
+app.listen(port, () => console.log(`API running on http://localhost:${port}`));

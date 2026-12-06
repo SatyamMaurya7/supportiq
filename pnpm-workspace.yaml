@@ -5,5 +5,5 @@ packages:
 allowBuilds:
   "@prisma/client": false
   "@prisma/engines": false
-  esbuild: set this to true or false
+  esbuild: false
   prisma: false
