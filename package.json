@@ -1,0 +1,12 @@
+{
+  "name": "supportiq",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:api": "pnpm --filter api dev",
+    "db:migrate": "pnpm --filter @supportiq/db migrate",
+    "db:generate": "pnpm --filter @supportiq/db generate",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  }
+}
