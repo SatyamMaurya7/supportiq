@@ -1,0 +1,25 @@
+export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
+
+export type Membership = {
+  role: "OWNER" | "ADMIN" | "MANAGER" | "AGENT" | "ANALYST";
+  org: { id: string; name: string; slug: string; status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED" };
+};
+
+export type Me = {
+  id: string;
+  email: string;
+  name: string;
+  isSuperAdmin: boolean;
+  memberships: Membership[];
+};
+
+export async function api<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(`${API_URL}${path}`, {
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    ...init,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? "Something went wrong");
+  return data as T;
+}

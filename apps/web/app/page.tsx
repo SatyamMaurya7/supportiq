@@ -1,3 +1,4 @@
+import Link from "next/link";
 import {
   Bot,
   ShieldCheck,
@@ -8,10 +9,11 @@ import {
   ArrowRight,
   Sparkles,
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
+import { cn } from "@/lib/utils";
 
 const features = [
   { icon: Bot, t: "RAG chatbot", d: "Answers from your own documents and FAQs, with source citations, in English, Hindi and Hinglish." },
@@ -53,8 +55,10 @@ export default function Home() {
           </nav>
           <div className="flex items-center gap-3">
             <ThemeToggle />
-            <Button variant="outline" className="hidden sm:inline-flex">Log in</Button>
-            <Button>Get started</Button>
+            <Link href="/login" className={cn(buttonVariants({ variant: "outline" }), "hidden sm:inline-flex")}>
+              Log in
+            </Link>
+            <Link href="/register" className={buttonVariants()}>Get started</Link>
           </div>
         </div>
       </header>
@@ -74,9 +78,9 @@ export default function Home() {
             your human team whenever a customer needs a person.
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-4">
-            <Button size="lg" className="h-12 px-8 text-base">
+            <Link href="/register" className={cn(buttonVariants({ size: "lg" }), "h-12 px-8 text-base")}>
               Get started <ArrowRight className="ml-2 h-4 w-4" />
-            </Button>
+            </Link>
             <Button size="lg" variant="outline" className="h-12 px-8 text-base">
               Live demo
             </Button>
