@@ -36,3 +36,55 @@ export type AdminOrg = {
   _count: { memberships: number };
   memberships: { user: { name: string; email: string } }[];
 };
+
+export type Role = Membership["role"];
+
+export type Member = {
+  id: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+  user: { id: string; name: string; email: string };
+};
+
+export type PendingInvite = {
+  id: string;
+  email: string;
+  role: Role;
+  expiresAt: string;
+  createdAt: string;
+};
+
+export type AuditEntry = {
+  id: string;
+  action: string;
+  entity: string | null;
+  createdAt: string;
+  actor: { name: string; email: string } | null;
+};
+
+export type Role = Membership["role"];
+
+export type Member = {
+  id: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+  user: { id: string; name: string; email: string };
+};
+
+export type PendingInvite = {
+  id: string;
+  email: string;
+  role: Role;
+  expiresAt: string;
+  createdAt: string;
+};
+
+export type AuditEntry = {
+  id: string;
+  action: string;
+  entity: string | null;
+  createdAt: string;
+  actor: { name: string; email: string } | null;
+};
