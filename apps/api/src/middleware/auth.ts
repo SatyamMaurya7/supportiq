@@ -29,3 +29,14 @@ export async function requireAuth(
     return res.status(401).json({ error: "Invalid or expired session" });
   }
 }
+
+export function requireSuperAdmin(
+  req: AuthedRequest,
+  res: Response,
+  next: NextFunction
+) {
+  if (!req.auth?.isSuperAdmin) {
+    return res.status(403).json({ error: "Super Admin access required" });
+  }
+  next();
+}
