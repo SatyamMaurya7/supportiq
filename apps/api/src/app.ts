@@ -8,6 +8,8 @@ import { getSecret } from "./lib/jwt";
 import { authRouter } from "./modules/auth/auth.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { orgRouter } from "./modules/org/org.routes";
+import { teamRouter } from "./modules/team/team.routes";
+import { inviteRouter } from "./modules/invite/invite.routes";
 
 getSecret(); // JWT_SECRET sahi nahi hai to start hi nahi hoga
 
@@ -30,6 +32,8 @@ app.get("/health", async (_req, res) => {
 app.use("/auth", authRouter);
 app.use("/admin", adminRouter);
 app.use("/org", orgRouter);
+app.use("/team", teamRouter);
+app.use("/invites", inviteRouter);
 
 app.use(
   (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
