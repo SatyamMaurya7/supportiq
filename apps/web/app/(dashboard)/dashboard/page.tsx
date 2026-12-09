@@ -1,13 +1,16 @@
+import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { getMe } from "@/lib/server.auth";
-import Link from "next/link";
-import { Button, buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 
 export default async function DashboardPage() {
   const me = (await getMe())!;
   const membership = me.memberships[0];
+
+  // Platform admin ke paas company nahi hoti, seedha admin panel bhejo
+  if (me.isSuperAdmin && !membership) redirect("/admin/companies");
+
+  const status = membership?.org.status;
 
   return (
     <div className="space-y-8">
@@ -18,11 +21,27 @@ export default async function DashboardPage() {
         </p>
       </div>
 
-      {membership?.org.status === "PENDING" && (
-        <Card className="border-warning/50 p-5">
+      {status === "PENDING" && (
+        <Card className="border-amber-500/50 p-5">
           <p className="font-semibold">Your company is awaiting approval</p>
           <p className="mt-1 text-sm text-muted-foreground">
-            A platform admin needs to approve your workspace before you can use the dashboard.
+            A platform admin needs to approve your workspace before you can use it.
+          </p>
+        </Card>
+      )}
+      {status === "REJECTED" && (
+        <Card className="border-red-500/50 p-5">
+          <p className="font-semibold">Your registration was not approved</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Please contact the platform team if you think this is a mistake.
+          </p>
+        </Card>
+      )}
+      {status === "SUSPENDED" && (
+        <Card className="border-slate-500/50 p-5">
+          <p className="font-semibold">Your workspace is suspended</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Access is paused. Please contact the platform team.
           </p>
         </Card>
       )}
@@ -35,7 +54,7 @@ export default async function DashboardPage() {
         <Card className="p-6">
           <p className="text-sm text-muted-foreground">Company status</p>
           <div className="mt-2">
-            <Badge variant="secondary">{membership?.org.status ?? "-"}</Badge>
+            <Badge variant="secondary">{status ?? "-"}</Badge>
           </div>
         </Card>
         <Card className="p-6">

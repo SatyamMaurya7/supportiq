@@ -23,3 +23,16 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) throw new Error(data.error ?? "Something went wrong");
   return data as T;
 }
+
+export type AdminOrg = {
+  id: string;
+  name: string;
+  slug: string;
+  email: string;
+  website: string | null;
+  category: string | null;
+  status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+  createdAt: string;
+  _count: { memberships: number };
+  memberships: { user: { name: string; email: string } }[];
+};
