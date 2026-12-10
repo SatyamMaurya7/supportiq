@@ -11,6 +11,10 @@ import { orgRouter } from "./modules/org/org.routes";
 import { teamRouter } from "./modules/team/team.routes";
 import { inviteRouter } from "./modules/invite/invite.routes";
 
+import { customersRouter } from "./modules/customers/customers.routes";
+import { conversationsRouter } from "./modules/conversations/conversations.routes";
+import { realtimeRouter } from "./modules/realtime/realtime.routes";
+
 getSecret(); // JWT_SECRET sahi nahi hai to start hi nahi hoga
 
 export const app = express();
@@ -34,6 +38,9 @@ app.use("/admin", adminRouter);
 app.use("/org", orgRouter);
 app.use("/team", teamRouter);
 app.use("/invites", inviteRouter);
+app.use("/customers", customersRouter);
+app.use("/conversations", conversationsRouter);
+app.use("/realtime", realtimeRouter);
 
 app.use(
   (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {

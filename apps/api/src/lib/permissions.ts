@@ -11,3 +11,5 @@ export const ASSIGNABLE: Record<Role, Role[]> = {
 export function canAssign(actor: Role, target: Role): boolean {
   return ASSIGNABLE[actor].includes(target);
 }
+
+export const STAFF_ROLES: Role[] = [Role.OWNER, Role.ADMIN, Role.MANAGER, Role.AGENT];

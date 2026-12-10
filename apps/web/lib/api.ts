@@ -88,3 +88,37 @@ export type AuditEntry = {
   createdAt: string;
   actor: { name: string; email: string } | null;
 };
+
+export type ChatMessage = {
+  id: string;
+  conversationId: string;
+  senderType: "CUSTOMER" | "AI" | "AGENT" | "SYSTEM";
+  body: string;
+  isInternal: boolean;
+  createdAt: string;
+  sender: { id: string; name: string } | null;
+};
+
+export type ConversationItem = {
+  id: string;
+  channel: "WEB" | "WHATSAPP";
+  status: "OPEN" | "CLOSED";
+  subject: string | null;
+  lastMessageAt: string;
+  createdAt: string;
+  closedAt: string | null;
+  customer: { id: string; name: string; email: string | null; phone: string | null };
+  assignedTo: { id: string; name: string } | null;
+  messages?: { body: string; senderType: ChatMessage["senderType"]; createdAt: string }[];
+};
+
+export type CustomerItem = {
+  id: string;
+  name: string;
+  email: string | null;
+  phone: string | null;
+  createdAt: string;
+  _count?: { conversations: number };
+};
+
+export type Assignee = { id: string; name: string; role: Role };

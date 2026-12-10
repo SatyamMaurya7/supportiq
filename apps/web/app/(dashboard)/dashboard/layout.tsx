@@ -15,6 +15,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   const links: { href: string; label: string }[] = [
     { href: "/dashboard", label: "Dashboard" },
   ];
+  if (approved) links.push({ href: "/inbox", label: "Inbox" }, { href: "/customers", label: "Customers" });
   if (approved && membership && ["OWNER", "ADMIN", "MANAGER"].includes(membership.role)) {
     links.push({ href: "/team", label: "Team" });
   }
