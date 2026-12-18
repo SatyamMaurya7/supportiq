@@ -1,0 +1,67 @@
+﻿import "dotenv/config";
+import express from "express";
+import cors from "cors";
+import helmet from "helmet";
+import cookieParser from "cookie-parser";
+import { prisma } from "@supportiq/db";
+import { getSecret } from "./lib/jwt";
+import { authRouter } from "./modules/auth/auth.routes";
+import { adminRouter } from "./modules/admin/admin.routes";
+import { orgRouter } from "./modules/org/org.routes";
+import { teamRouter } from "./modules/team/team.routes";
+import { inviteRouter } from "./modules/invite/invite.routes";
+
+
+import { customersRouter } from "./modules/customers/customers.routes";
+import { conversationsRouter } from "./modules/conversations/conversations.routes";
+import { realtimeRouter } from "./modules/realtime/realtime.routes";
+import { knowledgeRouter } from "./modules/knowledge/knowledge.routes";
+import { chatRouter } from "./modules/chat/chat.routes";
+import { widgetRouter } from "./modules/widget/widget.routes";
+import { widgetSettingsRouter } from "./modules/org/widget-settings.routes";
+
+getSecret(); // JWT_SECRET sahi nahi hai to start hi nahi hoga
+
+export const app = express();
+
+app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+
+// Public widget: kisi bhi origin se aa sakta hai, lekin har request par org ki allowed list check hoti hai.
+// Cookies use nahi hoti (credentials nahi), visitor token header mein aata hai.
+app.use(
+  "/widget",
+  cors({ origin: true, methods: ["GET", "POST"], allowedHeaders: ["Content-Type", "x-visitor-token"] }),
+  express.json({ limit: "10kb" }),
+  widgetRouter
+);
+app.use(cors({ origin: process.env.WEB_URL, credentials: true }));
+app.use(express.json({ limit: "1mb" }));
+app.use(cookieParser());
+
+app.get("/health", async (_req, res) => {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    res.json({ status: "ok", db: "up" });
+  } catch {
+    res.status(503).json({ status: "error", db: "down" });
+  }
+});
+
+app.use("/auth", authRouter);
+app.use("/admin", adminRouter);
+app.use("/org", orgRouter);
+app.use("/team", teamRouter);
+app.use("/invites", inviteRouter);
+app.use("/customers", customersRouter);
+app.use("/conversations", conversationsRouter);
+app.use("/realtime", realtimeRouter);
+app.use("/knowledge", knowledgeRouter);
+app.use("/chat", chatRouter);
+app.use("/org/widget", widgetSettingsRouter);
+
+app.use(
+  (err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error(err);
+    res.status(500).json({ error: "Something went wrong" });
+  }
+);

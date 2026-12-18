@@ -1,0 +1,22 @@
+# Python environments
+.venv/
+.venv*/
+services/ai/.venv312/
+
+# Dependencies and build files
+node_modules/
+.next/
+dist/
+__pycache__/
+.cache/
+
+# Secrets
+.env
+.env.local
+.venv*
+venv
+.cache
+sample-docs
+*.pyc
+
+uploads/
