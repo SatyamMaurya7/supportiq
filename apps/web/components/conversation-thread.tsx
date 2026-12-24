@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { api, type Assignee, type ChatMessage, type ConversationItem } from "@/lib/api";
 import { useLiveEvents } from "@/lib/use-live";
 import { roleLabel, selectClass } from "@/lib/roles";
+import { CreateTicketButton } from "@/components/create-ticket-button";
 
 type Props = {
   conversation: ConversationItem;
@@ -144,6 +145,10 @@ export function ConversationThread({ conversation, initialMessages, assignees, c
                 <option key={a.id} value={a.id}>{a.name} ({roleLabel(a.role)})</option>
               ))}
             </select>
+            <CreateTicketButton
+              conversationId={id}
+              defaultTitle={conversation.subject || `Issue from ${conversation.customer.name}`}
+            />
             {mode !== "AI" && !closed && (
               <Button variant="outline" onClick={() => patch({ mode: "AI" })}>Return to AI</Button>
             )}

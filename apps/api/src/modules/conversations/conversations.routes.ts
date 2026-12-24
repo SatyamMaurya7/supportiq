@@ -210,6 +210,12 @@ conversationsRouter.post(
       body: parsed.data.body,
       isInternal: parsed.data.isInternal,
     });
+    if (!parsed.data.isInternal) {
+      await prisma.ticket.updateMany({
+        where: { orgId, conversationId: convo.id, firstResponseAt: null },
+        data: { firstResponseAt: new Date() },
+      });
+    }
     res.status(201).json({ message });
   }
 );
@@ -295,8 +301,6 @@ conversationsRouter.patch("/:id", requireRole(...STAFF_ROLES), async (req: Tenan
   res.json({ conversation: updated });
 });
 
-// DEV ONLY: widget banne tak customer ka message simulate karne ke liye.
-// Production mein ye route register hi nahi hota. Step 8 ke baad hata denge.
 if (process.env.NODE_ENV !== "production") {
   conversationsRouter.post(
     "/:id/simulate-customer",

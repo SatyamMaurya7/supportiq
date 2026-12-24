@@ -9,6 +9,7 @@
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
     "seed:admin": "pnpm --filter api seed:admin",
-    "test:api": "pnpm --filter api test"
+    "test:api": "pnpm --filter api test",
+    "seed:demo": "pnpm --filter api seed:demo"
   }
 }

@@ -165,3 +165,69 @@ export type WidgetSettings = {
   widgetGreeting: string | null;
   allowedDomains: string[];
 };
+
+export type TicketStatus =
+  | "NEW" | "OPEN" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "ESCALATED" | "RESOLVED" | "CLOSED" | "REOPENED";
+export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
+export type TicketCategory =
+  | "ORDER" | "PAYMENT" | "DELIVERY" | "PRODUCT" | "RETURN_REFUND" | "TECHNICAL" | "GENERAL";
+
+export type TicketItem = {
+  id: string;
+  number: number;
+  title: string;
+  description: string | null;
+  category: TicketCategory;
+  priority: TicketPriority;
+  status: TicketStatus;
+  reopenCount: number;
+  firstResponseAt: string | null;
+  resolvedAt: string | null;
+  closedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+  conversationId: string | null;
+  customer: { id: string; name: string; email: string | null; phone: string | null };
+  assignedTo: { id: string; name: string } | null;
+};
+
+export type TicketEventItem = {
+  id: string;
+  fromStatus: TicketStatus | null;
+  toStatus: TicketStatus;
+  note: string | null;
+  createdAt: string;
+  actor: { id: string; name: string } | null;
+};
+
+export type TicketDetail = { ticket: TicketItem; events: TicketEventItem[]; allowedNext: TicketStatus[] };
+
+export type Analytics = {
+  range: { from: string; to: string; label: string };
+  tickets: {
+    total: number;
+    byStatus: Record<TicketStatus, number>;
+    byCategory: Record<TicketCategory, number>;
+    byPriority: Record<TicketPriority, number>;
+    resolved: number;
+    reopened: number;
+    reopenRate: number | null;
+    avgFirstResponseSec: number | null;
+    avgResolutionSec: number | null;
+    openNow: number;
+    escalatedNow: number;
+  };
+  conversations: {
+    total: number;
+    aiHandled: number;
+    humanHandled: number;
+    handedOver: number;
+    aiResolved: number;
+    humanResolved: number;
+    aiResolutionRate: number | null;
+    handoverRate: number | null;
+    needsHumanNow: number;
+  };
+  series: { day: string; tickets: number; conversations: number }[];
+  agents: { id: string; name: string; resolved: number; replies: number }[];
+};

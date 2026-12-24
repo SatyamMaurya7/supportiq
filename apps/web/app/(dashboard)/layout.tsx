@@ -16,6 +16,9 @@ export default async function DashboardLayout({ children }: { children: React.Re
     { href: "/dashboard", label: "Dashboard" },
   ];
   if (approved) links.push({ href: "/inbox", label: "Inbox" }, { href: "/customers", label: "Customers" });
+  if (approved) {
+    links.push({ href: "/tickets", label: "Tickets" });
+  }
   if (approved) links.push({ href: "/knowledge", label: "Knowledge" });if (approved && membership && ["OWNER", "ADMIN", "MANAGER", "AGENT"].includes(membership.role)) links.push({ href: "/playground", label: "AI playground" });
   if (approved && membership && ["OWNER", "ADMIN", "MANAGER"].includes(membership.role)) {
     links.push({ href: "/team", label: "Team" });
