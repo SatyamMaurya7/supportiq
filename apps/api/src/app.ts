@@ -19,16 +19,15 @@ import { widgetRouter } from "./modules/widget/widget.routes";
 import { widgetSettingsRouter } from "./modules/org/widget-settings.routes";
 import { ticketsRouter } from "./modules/tickets/tickets.routes";
 import { analyticsRouter } from "./modules/analytics/analytics.routes";
+import { orderIntegrationRouter } from "./modules/integrations/orders.routes";
 
 
-getSecret(); // JWT_SECRET sahi nahi hai to start hi nahi hoga
+getSecret();
 
 export const app = express();
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
 
-// Public widget: kisi bhi origin se aa sakta hai, lekin har request par org ki allowed list check hoti hai.
-// Cookies use nahi hoti (credentials nahi), visitor token header mein aata hai.
 app.use(
   "/widget",
   cors({ origin: true, methods: ["GET", "POST"], allowedHeaders: ["Content-Type", "x-visitor-token"] }),
@@ -60,6 +59,7 @@ app.use("/knowledge", knowledgeRouter);
 app.use("/chat", chatRouter);
 app.use("/tickets", ticketsRouter);
 app.use("/analytics", analyticsRouter);
+app.use("/integrations/orders", orderIntegrationRouter);
 app.use("/org/widget", widgetSettingsRouter);
 
 app.use(

@@ -231,3 +231,12 @@ export type Analytics = {
   series: { day: string; tickets: number; conversations: number }[];
   agents: { id: string; name: string; resolved: number; replies: number }[];
 };
+export type OrderIntegrationSettings = {
+  integration: {
+    provider: "LOCAL" | "SHOPIFY";
+    enabled: boolean;
+    shopDomain: string | null;
+    hasToken: boolean;
+  } | null;
+  localOrderCount: number;
+};

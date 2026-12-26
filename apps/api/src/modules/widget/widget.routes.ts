@@ -5,7 +5,7 @@ import { z } from "zod";
 import { prisma, Channel, ConversationMode } from "@supportiq/db";
 import { publish } from "../../lib/events";
 import { AiError, askAssistant, type ChatResult, type ChatTurn } from "../../lib/ai-client";
-
+import { tryOrderReply } from "../../lib/order-bot";
 export const widgetRouter = Router();
 
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
@@ -110,17 +110,23 @@ async function aiReply(orgId: string, conversationId: string) {
   }));
   while (history.length && history[0].role === "assistant") history.shift();
 
+  const customerTexts = rows.filter((r) => r.senderType === "CUSTOMER").map((r) => r.body);
   let result: ChatResult;
-  try {
-    result = await askAssistant(orgId, last.body, history);
-  } catch (e) {
-    if (!(e instanceof AiError)) throw e;
-    result = {
-      answer: "Our assistant is unavailable right now. A human agent will help you shortly.",
-      needsHuman: true,
-      sources: [],
-      reason: "ai_unreachable",
-    };
+  const order = await tryOrderReply(orgId, conversationId, customerTexts);
+  if (order) {
+    result = order;
+  } else {
+    try {
+      result = await askAssistant(orgId, last.body, history);
+    } catch (e) {
+      if (!(e instanceof AiError)) throw e;
+      result = {
+        answer: "Our assistant is unavailable right now. A human agent will help you shortly.",
+        needsHuman: true,
+        sources: [],
+        reason: "ai_unreachable",
+      };
+    }
   }
 
   // Transaction + conditional update = lock. Agent ne takeover kar liya ho to AI ka jawab discard.
@@ -177,7 +183,6 @@ widgetRouter.post("/messages", sendLimiter, async (req, res) => {
   let newToken: string | undefined;
 
   if (token) {
-    // Token org ke andar hi dhunda jata hai: doosri company ka token yahan kaam nahi karta
     const c = await prisma.conversation.findFirst({
       where: { orgId: org.id, visitorTokenHash: sha(token) },
       select: { id: true, status: true, mode: true },
@@ -241,7 +246,7 @@ widgetRouter.get("/messages", pollLimiter, async (req, res) => {
     where: {
       conversationId: convo.id,
       orgId: org.id,
-      isInternal: false, // internal notes visitor ko kabhi nahi jate
+      isInternal: false, 
       ...(after ? { createdAt: { gt: after } } : {}),
     },
     orderBy: { createdAt: "asc" },

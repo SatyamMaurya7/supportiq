@@ -26,6 +26,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
   if (approved && membership && ["OWNER", "ADMIN"].includes(membership.role)) {
     links.push({ href: "/audit", label: "Audit log" });
     links.push({ href: "/widget", label: "Widget" });
+    links.push({ href: "/integrations", label: "Integrations" });
   }
 
   return (
