@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, type OrderIntegrationSettings } from "@/lib/api";
 import { selectClass } from "@/lib/roles";
+import { OrdersCsvUpload } from "@/components/orders-csv-upload";
 
 export function OrderIntegrationForm({ initial }: { initial: OrderIntegrationSettings }) {
   const router = useRouter();
@@ -54,7 +55,7 @@ export function OrderIntegrationForm({ initial }: { initial: OrderIntegrationSet
         <div className="space-y-1.5">
           <label className="text-sm font-medium">Order source</label>
           <select className={`${selectClass} w-full max-w-sm`} value={provider} onChange={(e) => setProvider(e.target.value as "LOCAL" | "SHOPIFY")}>
-            <option value="LOCAL">Demo / imported orders (built-in)</option>
+            <option value="LOCAL">CSV import / demo orders (built-in)</option>
             <option value="SHOPIFY">Shopify</option>
           </select>
         </div>
@@ -118,6 +119,7 @@ export function OrderIntegrationForm({ initial }: { initial: OrderIntegrationSet
           </p>
         </div>
       )}
+      {provider === "LOCAL" && <OrdersCsvUpload count={initial.localOrderCount} />}
     </div>
   );
 }

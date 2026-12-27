@@ -1,0 +1,4 @@
+﻿order_number,email,phone,status,tracking_number,carrier,tracking_url,total,currency,items,cancelled
+2001,priya@example.com,+919876500001,shipped,BD998877,BlueDart,https://www.bluedart.com/tracking,1299.00,INR,Kurta x1; Dupatta x1,no
+2002,priya@example.com,+919876500001,processing,,,,499.00,INR,Phone Cover x2,no
+2003,rahul@example.com,+919876500002,processing,,,,899.00,INR,Water Bottle x1,yes
