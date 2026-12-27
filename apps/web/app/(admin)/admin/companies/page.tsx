@@ -6,29 +6,26 @@ import { OrgActions } from "@/components/org-actions";
 import { serverApi } from "@/lib/server-auth";
 import type { AdminOrg } from "@/lib/api";
 import { cn } from "@/lib/utils";
-
 const TABS = ["ALL", "PENDING", "APPROVED", "REJECTED", "SUSPENDED"];
-
 const statusStyle: Record<AdminOrg["status"], string> = {
   PENDING: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
   APPROVED: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   REJECTED: "bg-red-500/15 text-red-600 dark:text-red-400",
   SUSPENDED: "bg-slate-500/15 text-slate-600 dark:text-slate-300",
 };
-
 export default async function CompaniesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string }>;
+  searchParams: Promise<{
+    status?: string;
+  }>;
 }) {
   const { status } = await searchParams;
   const active = status && TABS.includes(status) ? status : "ALL";
   const qs = active === "ALL" ? "" : `?status=${active}`;
-
-  const { organizations } = await serverApi<{ organizations: AdminOrg[] }>(
-    `/admin/organizations${qs}`
-  );
-
+  const { organizations } = await serverApi<{
+    organizations: AdminOrg[];
+  }>(`/admin/organizations${qs}`);
   return (
     <div className="space-y-6">
       <div>
@@ -43,9 +40,7 @@ export default async function CompaniesPage({
           <Link
             key={t}
             href={t === "ALL" ? "/admin/companies" : `/admin/companies?status=${t}`}
-            className={cn(
-              buttonVariants({ variant: active === t ? "default" : "outline", size: "sm" })
-            )}
+            className={cn(buttonVariants({ variant: active === t ? "default" : "outline", size: "sm" }))}
           >
             {t === "ALL" ? "All" : t.charAt(0) + t.slice(1).toLowerCase()}
           </Link>

@@ -104,7 +104,10 @@
 body {
   font-family: var(--font-inter), var(--font-devanagari), system-ui, sans-serif;
 }
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   font-family: var(--font-jakarta), var(--font-inter), sans-serif;
   letter-spacing: -0.02em;
 }

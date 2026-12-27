@@ -2,27 +2,24 @@
   var script = document.currentScript;
   if (!script || window.__siqLoaded) return;
   window.__siqLoaded = true;
-
   var KEY = script.getAttribute("data-key");
   var API = (script.getAttribute("data-api") || "").replace(/\/$/, "");
   if (!KEY || !API) return console.error("SupportIQ: data-key and data-api are required");
-
   var LS = "siq_token_" + KEY;
   var token = null;
-  try { token = localStorage.getItem(LS); } catch (e) {}
-
+  try {
+    token = localStorage.getItem(LS);
+  } catch (e) {}
   var seen = {};
   var lastAt = null;
   var sending = false;
   var timer = null;
   var open = false;
   var ended = false;
-
   var host = document.createElement("div");
   host.style.cssText = "position:fixed;bottom:20px;right:20px;z-index:2147483647;";
   document.body.appendChild(host);
   var root = host.attachShadow({ mode: "open" });
-
   root.innerHTML =
     "<style>" +
     "*{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}" +
@@ -49,7 +46,6 @@
     '<div class="panel"><div class="head"><b></b><span>Ask us anything</span></div><div class="msgs"></div>' +
     '<form><input maxlength="1000" placeholder="Type your message" aria-label="Message" /><button type="submit">Send</button></form></div>' +
     '<button class="btn" aria-label="Open chat">&#128172;</button>';
-
   var panel = root.querySelector(".panel");
   var msgsEl = root.querySelector(".msgs");
   var form = root.querySelector("form");
@@ -58,19 +54,26 @@
   var bubble = root.querySelector(".btn");
   var title = root.querySelector(".head b");
   var typingEl = null;
-
   function api(path, opts) {
     opts = opts || {};
     var headers = { "Content-Type": "application/json" };
     if (token) headers["x-visitor-token"] = token;
-    return fetch(API + "/widget" + path, { method: opts.method || "GET", headers: headers, body: opts.body })
-      .then(function (r) {
-        return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, data: d }; });
-      });
+    return fetch(API + "/widget" + path, { method: opts.method || "GET", headers: headers, body: opts.body }).then(
+      function (r) {
+        return r
+          .json()
+          .catch(function () {
+            return {};
+          })
+          .then(function (d) {
+            return { ok: r.ok, status: r.status, data: d };
+          });
+      },
+    );
   }
-
-  function scroll() { msgsEl.scrollTop = msgsEl.scrollHeight; }
-
+  function scroll() {
+    msgsEl.scrollTop = msgsEl.scrollHeight;
+  }
   function add(type, text, who) {
     if (who) {
       var w = document.createElement("div");
@@ -85,16 +88,17 @@
     scroll();
     return d;
   }
-
   function render(m, skipCustomer) {
     if (seen[m.id]) return;
     seen[m.id] = true;
     if (!lastAt || m.createdAt > lastAt) lastAt = m.createdAt;
-    if (m.senderType === "CUSTOMER") { if (!skipCustomer) add("c", m.body); return; }
+    if (m.senderType === "CUSTOMER") {
+      if (!skipCustomer) add("c", m.body);
+      return;
+    }
     if (m.senderType === "SYSTEM") return add("s", m.body);
-    add("b", m.body, m.senderType === "AGENT" ? (m.senderName || "Support agent") : null);
+    add("b", m.body, m.senderType === "AGENT" ? m.senderName || "Support agent" : null);
   }
-
   function setTyping(on) {
     if (on && !typingEl) {
       typingEl = document.createElement("div");
@@ -107,11 +111,12 @@
       typingEl = null;
     }
   }
-
   function endChat() {
     ended = true;
     token = null;
-    try { localStorage.removeItem(LS); } catch (e) {}
+    try {
+      localStorage.removeItem(LS);
+    } catch (e) {}
     form.style.display = "none";
     add("s", "This chat has ended.");
     var b = document.createElement("button");
@@ -119,45 +124,58 @@
     b.textContent = "Start a new chat";
     b.onclick = function () {
       msgsEl.innerHTML = "";
-      seen = {}; lastAt = null; ended = false;
+      seen = {};
+      lastAt = null;
+      ended = false;
       form.style.display = "flex";
       greet();
     };
     msgsEl.appendChild(b);
     scroll();
   }
-
   function poll() {
     if (!token || sending || ended) return;
     var q = "/messages?key=" + encodeURIComponent(KEY) + (lastAt ? "&after=" + encodeURIComponent(lastAt) : "");
     api(q).then(function (r) {
-      if (r.status === 404) { token = null; try { localStorage.removeItem(LS); } catch (e) {} return; }
+      if (r.status === 404) {
+        token = null;
+        try {
+          localStorage.removeItem(LS);
+        } catch (e) {}
+        return;
+      }
       if (!r.ok) return;
-      r.data.messages.forEach(function (m) { render(m, false); });
+      r.data.messages.forEach(function (m) {
+        render(m, false);
+      });
       if (r.data.status === "CLOSED") endChat();
     });
   }
-
   function greet() {
     api("/config?key=" + encodeURIComponent(KEY)).then(function (r) {
-      if (!r.ok) { host.style.display = "none"; return; }
+      if (!r.ok) {
+        host.style.display = "none";
+        return;
+      }
       title.textContent = r.data.orgName;
       add("b", r.data.greeting);
     });
   }
-
   function restore() {
     api("/messages?key=" + encodeURIComponent(KEY)).then(function (r) {
       if (r.ok) {
-        r.data.messages.forEach(function (m) { render(m, false); });
+        r.data.messages.forEach(function (m) {
+          render(m, false);
+        });
         if (r.data.status === "CLOSED") endChat();
       } else {
         token = null;
-        try { localStorage.removeItem(LS); } catch (e) {}
+        try {
+          localStorage.removeItem(LS);
+        } catch (e) {}
       }
     });
   }
-
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     var text = input.value.trim();
@@ -167,31 +185,41 @@
     sendBtn.disabled = true;
     add("c", text);
     setTyping(true);
-
-    api("/messages", { method: "POST", body: JSON.stringify({ key: KEY, body: text }) }).then(function (r) {
-      sending = false;
-      sendBtn.disabled = false;
-      setTyping(false);
-      if (r.status === 410) return endChat();
-      if (!r.ok) return add("s", r.data.error || "Could not send. Please try again.");
-      if (r.data.token) { token = r.data.token; try { localStorage.setItem(LS, token); } catch (e) {} }
-      r.data.messages.forEach(function (m) { render(m, true); });
-    }).catch(function () {
-      sending = false;
-      sendBtn.disabled = false;
-      setTyping(false);
-      add("s", "Connection problem. Please try again.");
-    });
+    api("/messages", { method: "POST", body: JSON.stringify({ key: KEY, body: text }) })
+      .then(function (r) {
+        sending = false;
+        sendBtn.disabled = false;
+        setTyping(false);
+        if (r.status === 410) return endChat();
+        if (!r.ok) return add("s", r.data.error || "Could not send. Please try again.");
+        if (r.data.token) {
+          token = r.data.token;
+          try {
+            localStorage.setItem(LS, token);
+          } catch (e) {}
+        }
+        r.data.messages.forEach(function (m) {
+          render(m, true);
+        });
+      })
+      .catch(function () {
+        sending = false;
+        sendBtn.disabled = false;
+        setTyping(false);
+        add("s", "Connection problem. Please try again.");
+      });
   });
-
   bubble.addEventListener("click", function () {
     open = !open;
     panel.classList.toggle("open", open);
-    if (open) { input.focus(); scroll(); }
+    if (open) {
+      input.focus();
+      scroll();
+    }
   });
-
-  timer = setInterval(function () { if (open) poll(); }, 3000);
-
+  timer = setInterval(function () {
+    if (open) poll();
+  }, 3000);
   greet();
   if (token) restore();
 })();

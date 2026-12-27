@@ -1,22 +1,22 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, type SearchHit } from "@/lib/api";
-
 export function KnowledgeSearch() {
   const [query, setQuery] = useState("");
   const [hits, setHits] = useState<SearchHit[] | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-
   async function go(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
     setError("");
     try {
-      const res = await api<{ results: SearchHit[] }>("/knowledge/search", {
+      const res = await api<{
+        results: SearchHit[];
+      }>("/knowledge/search", {
         method: "POST",
         body: JSON.stringify({ query, topK: 5 }),
       });
@@ -28,7 +28,6 @@ export function KnowledgeSearch() {
       setBusy(false);
     }
   }
-
   return (
     <div className="space-y-4">
       <form onSubmit={go} className="flex gap-2">
@@ -43,7 +42,10 @@ export function KnowledgeSearch() {
       </form>
 
       {error && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
           {error}
         </p>
       )}

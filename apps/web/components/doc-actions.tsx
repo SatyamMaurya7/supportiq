@@ -1,15 +1,13 @@
-﻿"use client";
+"use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api, type KnowledgeDoc } from "@/lib/api";
-
 export function DocActions({ id, status }: { id: string; status: KnowledgeDoc["status"] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
-
   async function run(fn: () => Promise<unknown>) {
     setBusy(true);
     setError("");
@@ -23,7 +21,6 @@ export function DocActions({ id, status }: { id: string; status: KnowledgeDoc["s
       setBusy(false);
     }
   }
-
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <Button
@@ -44,7 +41,9 @@ export function DocActions({ id, status }: { id: string; status: KnowledgeDoc["s
           >
             Confirm delete
           </Button>
-          <Button size="sm" variant="outline" onClick={() => setConfirming(false)}>Cancel</Button>
+          <Button size="sm" variant="outline" onClick={() => setConfirming(false)}>
+            Cancel
+          </Button>
         </>
       ) : (
         <Button size="sm" variant="outline" disabled={busy} onClick={() => setConfirming(true)}>

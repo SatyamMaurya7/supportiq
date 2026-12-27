@@ -9,7 +9,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
-
 export function ThemeToggle() {
   const { setTheme } = useTheme();
   return (
@@ -23,13 +22,16 @@ export function ThemeToggle() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={() => setTheme("light")}>
-          <Sun className="mr-2 h-4 w-4" />Light
+          <Sun className="mr-2 h-4 w-4" />
+          Light
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("dark")}>
-          <Moon className="mr-2 h-4 w-4" />Dark
+          <Moon className="mr-2 h-4 w-4" />
+          Dark
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => setTheme("system")}>
-          <Monitor className="mr-2 h-4 w-4" />System
+          <Monitor className="mr-2 h-4 w-4" />
+          System
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

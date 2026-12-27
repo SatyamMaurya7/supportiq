@@ -6,14 +6,12 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { api } from "@/lib/api";
-
 export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -23,6 +21,7 @@ export default function LoginPage() {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
+      sessionStorage.setItem("siq_tab", "1");
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
@@ -31,7 +30,6 @@ export default function LoginPage() {
       setLoading(false);
     }
   }
-
   return (
     <Card className="w-full max-w-md p-8">
       <h1 className="text-3xl">Welcome back</h1>
@@ -39,18 +37,39 @@ export default function LoginPage() {
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
         <div className="space-y-1.5">
-          <label htmlFor="email" className="text-sm font-medium">Email</label>
-          <Input id="email" type="email" required autoComplete="email" value={email}
-            onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" />
+          <label htmlFor="email" className="text-sm font-medium">
+            Email
+          </label>
+          <Input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="you@company.com"
+          />
         </div>
         <div className="space-y-1.5">
-          <label htmlFor="password" className="text-sm font-medium">Password</label>
-          <Input id="password" type="password" required autoComplete="current-password" value={password}
-            onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" />
+          <label htmlFor="password" className="text-sm font-medium">
+            Password
+          </label>
+          <Input
+            id="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="••••••••"
+          />
         </div>
 
         {error && (
-          <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+          >
             {error}
           </p>
         )}
@@ -62,7 +81,9 @@ export default function LoginPage() {
 
       <p className="mt-6 text-center text-sm text-muted-foreground">
         New to SupportIQ?{" "}
-        <Link href="/register" className="font-medium text-primary hover:underline">Create an account</Link>
+        <Link href="/register" className="font-medium text-primary hover:underline">
+          Create an account
+        </Link>
       </p>
     </Card>
   );

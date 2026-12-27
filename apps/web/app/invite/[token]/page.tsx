@@ -8,11 +8,16 @@ import { Input } from "@/components/ui/input";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { api, type Role } from "@/lib/api";
 import { roleLabel } from "@/lib/roles";
-
-type Info = { email: string; role: Role; orgName: string; existingUser: boolean };
-
+type Info = {
+  email: string;
+  role: Role;
+  orgName: string;
+  existingUser: boolean;
+};
 export default function InvitePage() {
-  const { token } = useParams<{ token: string }>();
+  const { token } = useParams<{
+    token: string;
+  }>();
   const router = useRouter();
   const [info, setInfo] = useState<Info | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -20,13 +25,13 @@ export default function InvitePage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
-
   useEffect(() => {
-    api<{ invitation: Info }>(`/invites/${token}`)
+    api<{
+      invitation: Info;
+    }>(`/invites/${token}`)
       .then((r) => setInfo(r.invitation))
       .catch((e) => setLoadError(e instanceof Error ? e.message : "Invalid invitation"));
   }, [token]);
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
@@ -36,6 +41,7 @@ export default function InvitePage() {
         method: "POST",
         body: JSON.stringify({ name: info?.existingUser ? undefined : name, password }),
       });
+      sessionStorage.setItem("siq_tab", "1");
       router.push("/dashboard");
       router.refresh();
     } catch (err) {
@@ -44,7 +50,6 @@ export default function InvitePage() {
       setBusy(false);
     }
   }
-
   return (
     <div className="relative flex min-h-screen flex-col">
       <header className="flex items-center justify-between px-6 py-5 lg:px-12">
@@ -71,14 +76,14 @@ export default function InvitePage() {
               <h1 className="text-2xl">Join {info.orgName}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 You were invited as <b>{roleLabel(info.role)}</b> using <b>{info.email}</b>.
-                {info.existingUser
-                  ? " Enter your existing password to join."
-                  : " Create your account to continue."}
+                {info.existingUser ? " Enter your existing password to join." : " Create your account to continue."}
               </p>
               <form onSubmit={submit} className="mt-6 space-y-4">
                 {!info.existingUser && (
                   <div className="space-y-1.5">
-                    <label htmlFor="name" className="text-sm font-medium">Your name</label>
+                    <label htmlFor="name" className="text-sm font-medium">
+                      Your name
+                    </label>
                     <Input id="name" required value={name} onChange={(e) => setName(e.target.value)} />
                   </div>
                 )}
@@ -97,7 +102,10 @@ export default function InvitePage() {
                   />
                 </div>
                 {error && (
-                  <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+                  <p
+                    role="alert"
+                    className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+                  >
                     {error}
                   </p>
                 )}

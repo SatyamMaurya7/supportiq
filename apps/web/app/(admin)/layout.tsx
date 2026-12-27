@@ -3,14 +3,13 @@ import { redirect } from "next/navigation";
 import { Bot } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { LogoutButton } from "@/components/logout-button";
+import { TabSession } from "@/components/tab-session";
 import { Badge } from "@/components/ui/badge";
 import { getMe } from "@/lib/server-auth";
-
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const me = await getMe();
   if (!me) redirect("/login");
   if (!me.isSuperAdmin) redirect("/dashboard");
-
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-20 border-b border-border bg-background/80 backdrop-blur-lg">
@@ -29,7 +28,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
           </div>
         </div>
       </header>
-      <main className="mx-auto w-full max-w-350 px-6 py-10 lg:px-12">{children}</main>
+      <main className="mx-auto w-full max-w-350 px-6 py-10 lg:px-12">
+        <TabSession />
+        {children}
+      </main>
     </div>
   );
 }

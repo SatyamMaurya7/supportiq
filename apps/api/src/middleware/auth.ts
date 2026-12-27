@@ -1,19 +1,15 @@
 import type { Request, Response, NextFunction } from "express";
 import { prisma } from "@supportiq/db";
 import { COOKIE_NAME, verifyToken } from "../lib/jwt";
-
 export interface AuthedRequest extends Request {
-  auth?: { userId: string; isSuperAdmin: boolean };
+  auth?: {
+    userId: string;
+    isSuperAdmin: boolean;
+  };
 }
-
-export async function requireAuth(
-  req: AuthedRequest,
-  res: Response,
-  next: NextFunction
-) {
+export async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
   const token = req.cookies?.[COOKIE_NAME];
   if (!token) return res.status(401).json({ error: "Not authenticated" });
-
   try {
     const { sub } = verifyToken(token);
     const user = await prisma.user.findUnique({
@@ -29,12 +25,7 @@ export async function requireAuth(
     return res.status(401).json({ error: "Invalid or expired session" });
   }
 }
-
-export function requireSuperAdmin(
-  req: AuthedRequest,
-  res: Response,
-  next: NextFunction
-) {
+export function requireSuperAdmin(req: AuthedRequest, res: Response, next: NextFunction) {
   if (!req.auth?.isSuperAdmin) {
     return res.status(403).json({ error: "Super Admin access required" });
   }

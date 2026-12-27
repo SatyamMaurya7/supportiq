@@ -1,8 +1,6 @@
 import { prisma } from "@supportiq/db";
 import { publish } from "./events";
-
- 
-export async function closeIdleAiConversations(idleMs = 30 * 60_000, orgId?: string): Promise<number> {
+export async function closeIdleAiConversations(idleMs = 30 * 60000, orgId?: string): Promise<number> {
   const cutoff = new Date(Date.now() - idleMs);
   const where = {
     status: "OPEN" as const,
@@ -14,17 +12,13 @@ export async function closeIdleAiConversations(idleMs = 30 * 60_000, orgId?: str
       none: { senderType: "AGENT" as const, isInternal: false },
     },
   };
-
   const idle = await prisma.conversation.findMany({ where, select: { id: true, orgId: true }, take: 200 });
   if (idle.length === 0) return 0;
-
   const now = new Date();
-  
   const r = await prisma.conversation.updateMany({
     where: { ...where, id: { in: idle.map((i) => i.id) } },
     data: { status: "CLOSED", closedAt: now },
   });
-
   await prisma.auditLog.createMany({
     data: idle.map((i) => ({
       orgId: i.orgId,

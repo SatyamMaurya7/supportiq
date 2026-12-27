@@ -8,13 +8,17 @@ import { getMe, serverApi } from "@/lib/server-auth";
 import type { Assignee, TicketDetail } from "@/lib/api";
 import { STAFF } from "@/lib/roles";
 import { CATEGORY_LABEL, PRIORITY_LABEL, STATUS_LABEL, fmtDuration, priorityStyle, statusStyle } from "@/lib/tickets";
-
-export default async function TicketPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function TicketPage({
+  params,
+}: {
+  params: Promise<{
+    id: string;
+  }>;
+}) {
   const { id } = await params;
   const me = await getMe();
   const m = me?.memberships[0];
   if (!me || !m || m.org.status !== "APPROVED") redirect("/dashboard");
-
   let data: TicketDetail;
   try {
     data = await serverApi<TicketDetail>(`/tickets/${id}`);
@@ -24,15 +28,21 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
   const { ticket, events, allowedNext } = data;
   const canWrite = STAFF.includes(m.role);
   const assignees = canWrite
-    ? (await serverApi<{ assignees: Assignee[] }>("/conversations/assignees")).assignees
+    ? (
+        await serverApi<{
+          assignees: Assignee[];
+        }>("/conversations/assignees")
+      ).assignees
     : [];
-
-  const resolutionSec =
-    ticket.resolvedAt ? (new Date(ticket.resolvedAt).getTime() - new Date(ticket.createdAt).getTime()) / 1000 : null;
-
+  const resolutionSec = ticket.resolvedAt
+    ? (new Date(ticket.resolvedAt).getTime() - new Date(ticket.createdAt).getTime()) / 1000
+    : null;
   return (
     <div className="space-y-6">
-      <Link href="/tickets" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link
+        href="/tickets"
+        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+      >
         <ArrowLeft className="h-4 w-4" /> Back to tickets
       </Link>
 
@@ -50,7 +60,13 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
           {[ticket.customer.email, ticket.customer.phone].filter(Boolean).length > 0 &&
             ` · ${[ticket.customer.email, ticket.customer.phone].filter(Boolean).join(" · ")}`}
           {ticket.conversationId && (
-            <> · <Link href={`/inbox/${ticket.conversationId}`} className="text-primary hover:underline">Open conversation</Link></>
+            <>
+              {" "}
+              ·{" "}
+              <Link href={`/inbox/${ticket.conversationId}`} className="text-primary hover:underline">
+                Open conversation
+              </Link>
+            </>
           )}
         </p>
       </div>
@@ -98,10 +114,28 @@ export default async function TicketPage({ params }: { params: Promise<{ id: str
           </Card>
           <Card className="space-y-2 p-6 text-sm">
             <h2 className="mb-1 font-semibold">Timing</h2>
-            <p className="flex justify-between"><span className="text-muted-foreground">Created</span><span>{new Date(ticket.createdAt).toLocaleString("en-IN")}</span></p>
-            <p className="flex justify-between"><span className="text-muted-foreground">First response</span><span>{ticket.firstResponseAt ? fmtDuration((new Date(ticket.firstResponseAt).getTime() - new Date(ticket.createdAt).getTime()) / 1000) : "-"}</span></p>
-            <p className="flex justify-between"><span className="text-muted-foreground">Resolution time</span><span>{fmtDuration(resolutionSec)}</span></p>
-            <p className="flex justify-between"><span className="text-muted-foreground">Assigned to</span><span>{ticket.assignedTo?.name ?? "Unassigned"}</span></p>
+            <p className="flex justify-between">
+              <span className="text-muted-foreground">Created</span>
+              <span>{new Date(ticket.createdAt).toLocaleString("en-IN")}</span>
+            </p>
+            <p className="flex justify-between">
+              <span className="text-muted-foreground">First response</span>
+              <span>
+                {ticket.firstResponseAt
+                  ? fmtDuration(
+                      (new Date(ticket.firstResponseAt).getTime() - new Date(ticket.createdAt).getTime()) / 1000,
+                    )
+                  : "-"}
+              </span>
+            </p>
+            <p className="flex justify-between">
+              <span className="text-muted-foreground">Resolution time</span>
+              <span>{fmtDuration(resolutionSec)}</span>
+            </p>
+            <p className="flex justify-between">
+              <span className="text-muted-foreground">Assigned to</span>
+              <span>{ticket.assignedTo?.name ?? "Unassigned"}</span>
+            </p>
           </Card>
         </div>
       </div>

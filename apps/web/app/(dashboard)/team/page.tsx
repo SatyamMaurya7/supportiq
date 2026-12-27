@@ -7,26 +7,27 @@ import { RevokeInvite } from "@/components/revoke-invite";
 import { getMe, serverApi } from "@/lib/server-auth";
 import type { Member, PendingInvite } from "@/lib/api";
 import { ASSIGNABLE, roleLabel } from "@/lib/roles";
-
 export default async function TeamPage() {
   const me = await getMe();
   const m = me?.memberships[0];
   if (!me || !m || m.org.status !== "APPROVED") redirect("/dashboard");
   if (!["OWNER", "ADMIN", "MANAGER"].includes(m.role)) redirect("/dashboard");
-
   const canInvite = ASSIGNABLE[m.role].length > 0;
-  const { members } = await serverApi<{ members: Member[] }>("/team/members");
+  const { members } = await serverApi<{
+    members: Member[];
+  }>("/team/members");
   const invites = canInvite
-    ? (await serverApi<{ invitations: PendingInvite[] }>("/team/invitations")).invitations
+    ? (
+        await serverApi<{
+          invitations: PendingInvite[];
+        }>("/team/invitations")
+      ).invitations
     : [];
-
   return (
     <div className="space-y-8">
       <div>
         <h1 className="text-3xl lg:text-4xl">Team</h1>
-        <p className="mt-1 text-muted-foreground">
-          Invite teammates and control what each role can do.
-        </p>
+        <p className="mt-1 text-muted-foreground">Invite teammates and control what each role can do.</p>
       </div>
 
       {canInvite && (
@@ -53,9 +54,17 @@ export default async function TeamPage() {
                   <div className="font-semibold">{mem.user.name}</div>
                   <div className="text-xs text-muted-foreground">{mem.user.email}</div>
                 </td>
-                <td className="px-5 py-4"><Badge variant="secondary">{roleLabel(mem.role)}</Badge></td>
                 <td className="px-5 py-4">
-                  <Badge className={mem.isActive ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-slate-500/15 text-slate-600 dark:text-slate-300"}>
+                  <Badge variant="secondary">{roleLabel(mem.role)}</Badge>
+                </td>
+                <td className="px-5 py-4">
+                  <Badge
+                    className={
+                      mem.isActive
+                        ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
+                        : "bg-slate-500/15 text-slate-600 dark:text-slate-300"
+                    }
+                  >
                     {mem.isActive ? "Active" : "Deactivated"}
                   </Badge>
                 </td>
@@ -77,11 +86,15 @@ export default async function TeamPage() {
                 {invites.map((i) => (
                   <tr key={i.id} className="border-b border-border last:border-0">
                     <td className="px-5 py-4">{i.email}</td>
-                    <td className="px-5 py-4"><Badge variant="secondary">{roleLabel(i.role)}</Badge></td>
+                    <td className="px-5 py-4">
+                      <Badge variant="secondary">{roleLabel(i.role)}</Badge>
+                    </td>
                     <td className="px-5 py-4 text-muted-foreground">
                       Expires {new Date(i.expiresAt).toLocaleDateString("en-IN")}
                     </td>
-                    <td className="px-5 py-4 text-right"><RevokeInvite id={i.id} /></td>
+                    <td className="px-5 py-4 text-right">
+                      <RevokeInvite id={i.id} />
+                    </td>
                   </tr>
                 ))}
               </tbody>

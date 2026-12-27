@@ -9,13 +9,11 @@ import { getMe, serverApi } from "@/lib/server-auth";
 import type { Analytics, TicketStatus } from "@/lib/api";
 import { CATEGORY_LABEL, STATUS_LABEL, fmtDuration, statusStyle } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
-
 const RANGES = [
   { key: "today", label: "Today" },
   { key: "7d", label: "Last 7 days" },
   { key: "30d", label: "Last 30 days" },
 ];
-
 function Stat({ label, value, hint }: { label: string; value: string | number; hint?: string }) {
   return (
     <Card className="p-5">
@@ -25,25 +23,24 @@ function Stat({ label, value, hint }: { label: string; value: string | number; h
     </Card>
   );
 }
-
 const pctText = (v: number | null) => (v === null ? "-" : `${v}%`);
-
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ range?: string; from?: string; to?: string }>;
+  searchParams: Promise<{
+    range?: string;
+    from?: string;
+    to?: string;
+  }>;
 }) {
   const me = (await getMe())!;
   const membership = me.memberships[0];
   if (me.isSuperAdmin && !membership) redirect("/admin/companies");
-
   const status = membership?.org.status;
   const role = membership?.role;
   const canSeeAnalytics = status === "APPROVED" && !!role && ["OWNER", "ADMIN", "MANAGER", "ANALYST"].includes(role);
-
   const sp = await searchParams;
   const range = sp.range === "today" || sp.range === "30d" || sp.range === "custom" ? sp.range : "7d";
-
   let data: Analytics | null = null;
   let loadError = "";
   if (canSeeAnalytics) {
@@ -58,7 +55,6 @@ export default async function DashboardPage({
       loadError = "Could not load analytics. Check the date range and try again.";
     }
   }
-
   return (
     <div className="space-y-8">
       <div>
@@ -71,13 +67,17 @@ export default async function DashboardPage({
       {status === "PENDING" && (
         <Card className="border-amber-500/50 p-5">
           <p className="font-semibold">Your company is awaiting approval</p>
-          <p className="mt-1 text-sm text-muted-foreground">A platform admin needs to approve your workspace before you can use it.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            A platform admin needs to approve your workspace before you can use it.
+          </p>
         </Card>
       )}
       {status === "REJECTED" && (
         <Card className="border-red-500/50 p-5">
           <p className="font-semibold">Your registration was not approved</p>
-          <p className="mt-1 text-sm text-muted-foreground">Please contact the platform team if you think this is a mistake.</p>
+          <p className="mt-1 text-sm text-muted-foreground">
+            Please contact the platform team if you think this is a mistake.
+          </p>
         </Card>
       )}
       {status === "SUSPENDED" && (
@@ -95,7 +95,9 @@ export default async function DashboardPage({
           </Card>
           <Card className="p-6">
             <p className="text-sm text-muted-foreground">Company status</p>
-            <div className="mt-2"><Badge variant="secondary">{status ?? "-"}</Badge></div>
+            <div className="mt-2">
+              <Badge variant="secondary">{status ?? "-"}</Badge>
+            </div>
           </Card>
           <Card className="p-6">
             <p className="text-sm text-muted-foreground">Email</p>
@@ -118,10 +120,19 @@ export default async function DashboardPage({
             ))}
             <form action="/dashboard" className="flex flex-wrap items-center gap-2">
               <input type="hidden" name="range" value="custom" />
-              <Input type="date" name="from" required defaultValue={sp.from} className="h-8 w-40" aria-label="From date" />
+              <Input
+                type="date"
+                name="from"
+                required
+                defaultValue={sp.from}
+                className="h-8 w-40"
+                aria-label="From date"
+              />
               <span className="text-sm text-muted-foreground">to</span>
               <Input type="date" name="to" required defaultValue={sp.to} className="h-8 w-40" aria-label="To date" />
-              <Button type="submit" size="sm" variant={range === "custom" ? "default" : "outline"}>Custom range</Button>
+              <Button type="submit" size="sm" variant={range === "custom" ? "default" : "outline"}>
+                Custom range
+              </Button>
             </form>
           </div>
 
@@ -133,15 +144,35 @@ export default async function DashboardPage({
 
               <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
                 <Stat label="Tickets created" value={data.tickets.total} />
-                <Stat label="Active tickets now" value={data.tickets.openNow} hint={`${data.tickets.escalatedNow} escalated`} />
+                <Stat
+                  label="Active tickets now"
+                  value={data.tickets.openNow}
+                  hint={`${data.tickets.escalatedNow} escalated`}
+                />
                 <Stat label="Tickets resolved" value={data.tickets.resolved} />
                 <Stat label="Avg first response" value={fmtDuration(data.tickets.avgFirstResponseSec)} />
                 <Stat label="Avg resolution time" value={fmtDuration(data.tickets.avgResolutionSec)} />
-                <Stat label="Conversations" value={data.conversations.total} hint={`${data.conversations.aiHandled} handled by AI`} />
-                <Stat label="AI resolution rate" value={pctText(data.conversations.aiResolutionRate)} hint={`${data.conversations.aiResolved} resolved by AI`} />
-                <Stat label="Human handover rate" value={pctText(data.conversations.handoverRate)} hint={`${data.conversations.handedOver} handed over`} />
+                <Stat
+                  label="Conversations"
+                  value={data.conversations.total}
+                  hint={`${data.conversations.aiHandled} handled by AI`}
+                />
+                <Stat
+                  label="AI resolution rate"
+                  value={pctText(data.conversations.aiResolutionRate)}
+                  hint={`${data.conversations.aiResolved} resolved by AI`}
+                />
+                <Stat
+                  label="Human handover rate"
+                  value={pctText(data.conversations.handoverRate)}
+                  hint={`${data.conversations.handedOver} handed over`}
+                />
                 <Stat label="Waiting for a human" value={data.conversations.needsHumanNow} hint="right now" />
-                <Stat label="Reopen rate" value={pctText(data.tickets.reopenRate)} hint={`${data.tickets.reopened} reopened`} />
+                <Stat
+                  label="Reopen rate"
+                  value={pctText(data.tickets.reopenRate)}
+                  hint={`${data.tickets.reopened} reopened`}
+                />
               </div>
 
               <Card className="p-6">
@@ -182,7 +213,11 @@ export default async function DashboardPage({
                     </thead>
                     <tbody>
                       {data.agents.length === 0 && (
-                        <tr><td colSpan={3} className="px-5 py-6 text-center text-muted-foreground">No agent activity in this range.</td></tr>
+                        <tr>
+                          <td colSpan={3} className="px-5 py-6 text-center text-muted-foreground">
+                            No agent activity in this range.
+                          </td>
+                        </tr>
                       )}
                       {data.agents.map((a) => (
                         <tr key={a.id} className="border-b border-border last:border-0">

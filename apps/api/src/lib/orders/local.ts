@@ -1,13 +1,10 @@
 import { prisma } from "@supportiq/db";
 import type { OrderInfo, OrderProvider } from "./types";
-
 export class LocalProvider implements OrderProvider {
   constructor(private orgId: string) {}
-
   async ping() {
     await prisma.localOrder.count({ where: { orgId: this.orgId } });
   }
-
   async findByNumber(orderNumber: string): Promise<OrderInfo | null> {
     const o = await prisma.localOrder.findUnique({
       where: { orgId_orderNumber: { orgId: this.orgId, orderNumber } },
@@ -26,7 +23,12 @@ export class LocalProvider implements OrderProvider {
       trackingUrl: o.trackingUrl,
       total: o.total,
       currency: o.currency,
-      items: Array.isArray(o.items) ? (o.items as { title: string; qty: number }[]) : [],
+      items: Array.isArray(o.items)
+        ? (o.items as {
+            title: string;
+            qty: number;
+          }[])
+        : [],
     };
   }
 }

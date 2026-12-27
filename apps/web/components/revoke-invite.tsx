@@ -3,11 +3,9 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api } from "@/lib/api";
-
 export function RevokeInvite({ id }: { id: string }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-
   return (
     <Button
       size="sm"

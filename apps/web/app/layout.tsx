@@ -1,13 +1,7 @@
 import type { Metadata } from "next";
-import {
-  Inter,
-  Plus_Jakarta_Sans,
-  JetBrains_Mono,
-  Noto_Sans_Devanagari,
-} from "next/font/google";
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono, Noto_Sans_Devanagari } from "next/font/google";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
-
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const jakarta = Plus_Jakarta_Sans({ subsets: ["latin"], variable: "--font-jakarta" });
 const mono = JetBrains_Mono({ subsets: ["latin"], variable: "--font-mono" });
@@ -15,13 +9,10 @@ const devanagari = Noto_Sans_Devanagari({
   subsets: ["devanagari"],
   variable: "--font-devanagari",
 });
-
 export const metadata: Metadata = {
   title: "SupportIQ: AI Customer Support Platform",
-  description:
-    "AI chatbot, RAG knowledge base, human handover and ticketing in one platform.",
+  description: "AI chatbot, RAG knowledge base, human handover and ticketing in one platform.",
 };
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html

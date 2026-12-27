@@ -1,5 +1,4 @@
 export class ProviderError extends Error {}
-
 export type OrderInfo = {
   number: string;
   email: string | null;
@@ -12,7 +11,10 @@ export type OrderInfo = {
   trackingUrl: string | null;
   total: string | null;
   currency: string | null;
-  items: { title: string; qty: number }[];
+  items: {
+    title: string;
+    qty: number;
+  }[];
 };
 export interface OrderProvider {
   ping(): Promise<void>;

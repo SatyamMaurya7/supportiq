@@ -3,10 +3,8 @@ import { redirect } from "next/navigation";
 import { Bot } from "lucide-react";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { getMe } from "@/lib/server-auth";
-
 export default async function AuthLayout({ children }: { children: React.ReactNode }) {
   if (await getMe()) redirect("/dashboard");
-
   return (
     <div className="relative flex min-h-screen flex-col">
       <div className="pointer-events-none absolute inset-0 -z-10">

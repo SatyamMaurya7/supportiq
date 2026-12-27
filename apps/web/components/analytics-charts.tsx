@@ -1,15 +1,34 @@
 "use client";
 import {
-  Bar, BarChart, CartesianGrid, Cell, Legend, Line, LineChart, Pie, PieChart,
-  ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Line,
+  LineChart,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
 } from "recharts";
-
 type Props = {
-  series: { day: string; tickets: number; conversations: number }[];
-  categories: { name: string; value: number }[];
-  resolution: { name: string; value: number }[];
+  series: {
+    day: string;
+    tickets: number;
+    conversations: number;
+  }[];
+  categories: {
+    name: string;
+    value: number;
+  }[];
+  resolution: {
+    name: string;
+    value: number;
+  }[];
 };
-
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const short = (d: string) => {
   const [, m, dd] = d.split("-");
@@ -26,16 +45,13 @@ const tip = {
   labelStyle: { color: "var(--foreground)" },
 };
 const tick = { fill: "#94a3b8", fontSize: 12 };
-
 function Empty() {
   return <p className="grid h-full place-items-center text-sm text-muted-foreground">No data in this range.</p>;
 }
-
 export function AnalyticsCharts({ series, categories, resolution }: Props) {
   const hasResolution = resolution.some((r) => r.value > 0);
   const hasCategories = categories.some((c) => c.value > 0);
   const colors = ["#6366f1", "#22d3ee"];
-
   return (
     <div className="grid gap-6 lg:grid-cols-2">
       <div className="lg:col-span-2">
@@ -48,7 +64,14 @@ export function AnalyticsCharts({ series, categories, resolution }: Props) {
               <YAxis allowDecimals={false} tick={tick} />
               <Tooltip {...tip} labelFormatter={(l) => short(String(l))} />
               <Legend />
-              <Line type="monotone" dataKey="conversations" name="Conversations" stroke="#6366f1" strokeWidth={2} dot={false} />
+              <Line
+                type="monotone"
+                dataKey="conversations"
+                name="Conversations"
+                stroke="#6366f1"
+                strokeWidth={2}
+                dot={false}
+              />
               <Line type="monotone" dataKey="tickets" name="Tickets" stroke="#22d3ee" strokeWidth={2} dot={false} />
             </LineChart>
           </ResponsiveContainer>
@@ -68,7 +91,9 @@ export function AnalyticsCharts({ series, categories, resolution }: Props) {
                 <Bar dataKey="value" name="Tickets" fill="#6366f1" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
-          ) : <Empty />}
+          ) : (
+            <Empty />
+          )}
         </div>
       </div>
 
@@ -78,14 +103,25 @@ export function AnalyticsCharts({ series, categories, resolution }: Props) {
           {hasResolution ? (
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={resolution} dataKey="value" nameKey="name" innerRadius={55} outerRadius={90} paddingAngle={3}>
-                  {resolution.map((_, i) => <Cell key={i} fill={colors[i % colors.length]} />)}
+                <Pie
+                  data={resolution}
+                  dataKey="value"
+                  nameKey="name"
+                  innerRadius={55}
+                  outerRadius={90}
+                  paddingAngle={3}
+                >
+                  {resolution.map((_, i) => (
+                    <Cell key={i} fill={colors[i % colors.length]} />
+                  ))}
                 </Pie>
                 <Tooltip {...tip} />
                 <Legend />
               </PieChart>
             </ResponsiveContainer>
-          ) : <Empty />}
+          ) : (
+            <Empty />
+          )}
         </div>
       </div>
     </div>

@@ -6,7 +6,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { api, type Role } from "@/lib/api";
 import { ASSIGNABLE, roleLabel, selectClass } from "@/lib/roles";
-
 export function InviteForm({ myRole }: { myRole: Role }) {
   const router = useRouter();
   const options = ASSIGNABLE[myRole];
@@ -16,14 +15,15 @@ export function InviteForm({ myRole }: { myRole: Role }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [copied, setCopied] = useState(false);
-
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
     setLink("");
     setBusy(true);
     try {
-      const res = await api<{ inviteUrl: string }>("/team/invitations", {
+      const res = await api<{
+        inviteUrl: string;
+      }>("/team/invitations", {
         method: "POST",
         body: JSON.stringify({ email, role }),
       });
@@ -36,13 +36,11 @@ export function InviteForm({ myRole }: { myRole: Role }) {
       setBusy(false);
     }
   }
-
   async function copy() {
     await navigator.clipboard.writeText(link);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   }
-
   return (
     <div className="space-y-4">
       <form onSubmit={submit} className="flex flex-col gap-3 sm:flex-row">
@@ -56,14 +54,21 @@ export function InviteForm({ myRole }: { myRole: Role }) {
         />
         <select className={selectClass} value={role} onChange={(e) => setRole(e.target.value as Role)}>
           {options.map((r) => (
-            <option key={r} value={r}>{roleLabel(r)}</option>
+            <option key={r} value={r}>
+              {roleLabel(r)}
+            </option>
           ))}
         </select>
-        <Button type="submit" disabled={busy}>{busy ? "Creating..." : "Create invite link"}</Button>
+        <Button type="submit" disabled={busy}>
+          {busy ? "Creating..." : "Create invite link"}
+        </Button>
       </form>
 
       {error && (
-        <p role="alert" className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+        <p
+          role="alert"
+          className="rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
+        >
           {error}
         </p>
       )}

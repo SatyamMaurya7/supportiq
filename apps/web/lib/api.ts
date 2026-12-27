@@ -1,10 +1,13 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:4000";
-
 export type Membership = {
   role: "OWNER" | "ADMIN" | "MANAGER" | "AGENT" | "ANALYST";
-  org: { id: string; name: string; slug: string; status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED" };
+  org: {
+    id: string;
+    name: string;
+    slug: string;
+    status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+  };
 };
-
 export type Me = {
   id: string;
   email: string;
@@ -12,7 +15,6 @@ export type Me = {
   isSuperAdmin: boolean;
   memberships: Membership[];
 };
-
 export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(`${API_URL}${path}`, {
     credentials: "include",
@@ -23,7 +25,6 @@ export async function api<T>(path: string, init?: RequestInit): Promise<T> {
   if (!res.ok) throw new Error(data.error ?? "Something went wrong");
   return data as T;
 }
-
 export type AdminOrg = {
   id: string;
   name: string;
@@ -33,20 +34,28 @@ export type AdminOrg = {
   category: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
   createdAt: string;
-  _count: { memberships: number };
-  memberships: { user: { name: string; email: string } }[];
+  _count: {
+    memberships: number;
+  };
+  memberships: {
+    user: {
+      name: string;
+      email: string;
+    };
+  }[];
 };
-
 export type Role = Membership["role"];
-
 export type Member = {
   id: string;
   role: Role;
   isActive: boolean;
   createdAt: string;
-  user: { id: string; name: string; email: string };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
 };
-
 export type PendingInvite = {
   id: string;
   email: string;
@@ -54,25 +63,28 @@ export type PendingInvite = {
   expiresAt: string;
   createdAt: string;
 };
-
 export type AuditEntry = {
   id: string;
   action: string;
   entity: string | null;
   createdAt: string;
-  actor: { name: string; email: string } | null;
+  actor: {
+    name: string;
+    email: string;
+  } | null;
 };
-
 export type Role = Membership["role"];
-
 export type Member = {
   id: string;
   role: Role;
   isActive: boolean;
   createdAt: string;
-  user: { id: string; name: string; email: string };
+  user: {
+    id: string;
+    name: string;
+    email: string;
+  };
 };
-
 export type PendingInvite = {
   id: string;
   email: string;
@@ -80,15 +92,16 @@ export type PendingInvite = {
   expiresAt: string;
   createdAt: string;
 };
-
 export type AuditEntry = {
   id: string;
   action: string;
   entity: string | null;
   createdAt: string;
-  actor: { name: string; email: string } | null;
+  actor: {
+    name: string;
+    email: string;
+  } | null;
 };
-
 export type ChatMessage = {
   id: string;
   conversationId: string;
@@ -96,9 +109,11 @@ export type ChatMessage = {
   body: string;
   isInternal: boolean;
   createdAt: string;
-  sender: { id: string; name: string } | null;
+  sender: {
+    id: string;
+    name: string;
+  } | null;
 };
-
 export type ConversationItem = {
   id: string;
   channel: "WEB" | "WHATSAPP";
@@ -108,21 +123,37 @@ export type ConversationItem = {
   lastMessageAt: string;
   createdAt: string;
   closedAt: string | null;
-  customer: { id: string; name: string; email: string | null; phone: string | null };
-  assignedTo: { id: string; name: string } | null;
-  messages?: { body: string; senderType: ChatMessage["senderType"]; createdAt: string }[];
+  customer: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+  };
+  assignedTo: {
+    id: string;
+    name: string;
+  } | null;
+  messages?: {
+    body: string;
+    senderType: ChatMessage["senderType"];
+    createdAt: string;
+  }[];
 };
-
 export type CustomerItem = {
   id: string;
   name: string;
   email: string | null;
   phone: string | null;
   createdAt: string;
-  _count?: { conversations: number };
+  _count?: {
+    conversations: number;
+  };
 };
-
-export type Assignee = { id: string; name: string; role: Role };
+export type Assignee = {
+  id: string;
+  name: string;
+  role: Role;
+};
 export type KnowledgeDoc = {
   id: string;
   title: string;
@@ -135,7 +166,6 @@ export type KnowledgeDoc = {
   createdAt: string;
   updatedAt: string;
 };
-
 export type SearchHit = {
   text: string;
   title: string;
@@ -143,9 +173,11 @@ export type SearchHit = {
   chunkIndex: number;
   score: number;
 };
-
-export type ChatSource = { documentId: string; title: string; score: number };
-
+export type ChatSource = {
+  documentId: string;
+  title: string;
+  score: number;
+};
 export type ChatReply = {
   answer: string;
   needsHuman: boolean;
@@ -158,20 +190,16 @@ export type WidgetSettings = {
   widgetGreeting: string | null;
   allowedDomains: string[];
 };
-
 export type WidgetSettings = {
   widgetKey: string;
   widgetEnabled: boolean;
   widgetGreeting: string | null;
   allowedDomains: string[];
 };
-
 export type TicketStatus =
-  | "NEW" | "OPEN" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "ESCALATED" | "RESOLVED" | "CLOSED" | "REOPENED";
+  "NEW" | "OPEN" | "IN_PROGRESS" | "WAITING_CUSTOMER" | "ESCALATED" | "RESOLVED" | "CLOSED" | "REOPENED";
 export type TicketPriority = "LOW" | "MEDIUM" | "HIGH" | "URGENT";
-export type TicketCategory =
-  | "ORDER" | "PAYMENT" | "DELIVERY" | "PRODUCT" | "RETURN_REFUND" | "TECHNICAL" | "GENERAL";
-
+export type TicketCategory = "ORDER" | "PAYMENT" | "DELIVERY" | "PRODUCT" | "RETURN_REFUND" | "TECHNICAL" | "GENERAL";
 export type TicketItem = {
   id: string;
   number: number;
@@ -187,23 +215,39 @@ export type TicketItem = {
   createdAt: string;
   updatedAt: string;
   conversationId: string | null;
-  customer: { id: string; name: string; email: string | null; phone: string | null };
-  assignedTo: { id: string; name: string } | null;
+  customer: {
+    id: string;
+    name: string;
+    email: string | null;
+    phone: string | null;
+  };
+  assignedTo: {
+    id: string;
+    name: string;
+  } | null;
 };
-
 export type TicketEventItem = {
   id: string;
   fromStatus: TicketStatus | null;
   toStatus: TicketStatus;
   note: string | null;
   createdAt: string;
-  actor: { id: string; name: string } | null;
+  actor: {
+    id: string;
+    name: string;
+  } | null;
 };
-
-export type TicketDetail = { ticket: TicketItem; events: TicketEventItem[]; allowedNext: TicketStatus[] };
-
+export type TicketDetail = {
+  ticket: TicketItem;
+  events: TicketEventItem[];
+  allowedNext: TicketStatus[];
+};
 export type Analytics = {
-  range: { from: string; to: string; label: string };
+  range: {
+    from: string;
+    to: string;
+    label: string;
+  };
   tickets: {
     total: number;
     byStatus: Record<TicketStatus, number>;
@@ -228,8 +272,17 @@ export type Analytics = {
     handoverRate: number | null;
     needsHumanNow: number;
   };
-  series: { day: string; tickets: number; conversations: number }[];
-  agents: { id: string; name: string; resolved: number; replies: number }[];
+  series: {
+    day: string;
+    tickets: number;
+    conversations: number;
+  }[];
+  agents: {
+    id: string;
+    name: string;
+    resolved: number;
+    replies: number;
+  }[];
 };
 export type OrderIntegrationSettings = {
   integration: {

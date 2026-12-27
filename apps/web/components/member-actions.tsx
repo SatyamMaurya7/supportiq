@@ -4,24 +4,13 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api, type Member, type Role } from "@/lib/api";
 import { ASSIGNABLE, canAssign, roleLabel, selectClass } from "@/lib/roles";
-
-export function MemberActions({
-  member,
-  myRole,
-  isSelf,
-}: {
-  member: Member;
-  myRole: Role;
-  isSelf: boolean;
-}) {
+export function MemberActions({ member, myRole, isSelf }: { member: Member; myRole: Role; isSelf: boolean }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
   if (isSelf || !canAssign(myRole, member.role)) {
     return <span className="text-xs text-muted-foreground">-</span>;
   }
-
   async function patch(body: { role?: Role; isActive?: boolean }) {
     setBusy(true);
     setError("");
@@ -34,7 +23,6 @@ export function MemberActions({
       setBusy(false);
     }
   }
-
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       <select
@@ -45,7 +33,9 @@ export function MemberActions({
         aria-label="Change role"
       >
         {ASSIGNABLE[myRole].map((r) => (
-          <option key={r} value={r}>{roleLabel(r)}</option>
+          <option key={r} value={r}>
+            {roleLabel(r)}
+          </option>
         ))}
       </select>
       <Button

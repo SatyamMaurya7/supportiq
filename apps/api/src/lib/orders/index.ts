@@ -3,9 +3,7 @@ import { decrypt } from "../crypto";
 import { LocalProvider } from "./local";
 import { ShopifyProvider } from "./shopify";
 import type { OrderProvider } from "./types";
-
 export * from "./types";
-
 export async function getProvider(orgId: string): Promise<OrderProvider | null> {
   const i = await prisma.orderIntegration.findUnique({ where: { orgId } });
   if (!i || !i.enabled) return null;

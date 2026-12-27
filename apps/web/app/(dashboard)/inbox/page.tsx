@@ -7,32 +7,30 @@ import { LiveRefresh } from "@/components/live-refresh";
 import { getMe, serverApi } from "@/lib/server-auth";
 import type { ConversationItem } from "@/lib/api";
 import { cn } from "@/lib/utils";
-
 export default async function InboxPage({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; mine?: string }>;
+  searchParams: Promise<{
+    status?: string;
+    mine?: string;
+  }>;
 }) {
   const me = await getMe();
   const m = me?.memberships[0];
   if (!me || !m || m.org.status !== "APPROVED") redirect("/dashboard");
-
   const sp = await searchParams;
   const mine = sp.mine === "1";
   const status = sp.status === "CLOSED" ? "CLOSED" : "OPEN";
   const qs = new URLSearchParams({ status });
   if (mine) qs.set("mine", "1");
-
-  const { conversations } = await serverApi<{ conversations: ConversationItem[] }>(
-    `/conversations?${qs.toString()}`
-  );
-
+  const { conversations } = await serverApi<{
+    conversations: ConversationItem[];
+  }>(`/conversations?${qs.toString()}`);
   const tabs = [
     { label: "Open", href: "/inbox", active: status === "OPEN" && !mine },
     { label: "Assigned to me", href: "/inbox?mine=1", active: mine },
     { label: "Closed", href: "/inbox?status=CLOSED", active: status === "CLOSED" && !mine },
   ];
-
   return (
     <div className="space-y-6">
       <LiveRefresh />

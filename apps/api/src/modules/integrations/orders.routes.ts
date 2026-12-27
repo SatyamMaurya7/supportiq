@@ -8,10 +8,8 @@ import { requireTenant, requireRole, type TenantRequest } from "../../middleware
 import { encrypt } from "../../lib/crypto";
 import { getProvider, ProviderError } from "../../lib/orders";
 import { SHOP_RE } from "../../lib/orders/shopify";
-
 export const orderIntegrationRouter = Router();
 orderIntegrationRouter.use(requireAuth, requireTenant, requireRole(Role.OWNER, Role.ADMIN));
-
 orderIntegrationRouter.get("/", async (req: TenantRequest, res) => {
   const { orgId } = req.tenant!;
   const [i, localOrderCount] = await Promise.all([
@@ -25,7 +23,6 @@ orderIntegrationRouter.get("/", async (req: TenantRequest, res) => {
     localOrderCount,
   });
 });
-
 const schema = z.object({
   provider: z.enum(["LOCAL", "SHOPIFY"]),
   enabled: z.boolean(),
@@ -38,13 +35,11 @@ const schema = z.object({
     .or(z.literal("")),
   accessToken: z.string().trim().min(10, "Token looks too short").max(200).optional().or(z.literal("")),
 });
-
 orderIntegrationRouter.put("/", async (req: TenantRequest, res) => {
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
   const d = parsed.data;
   const { orgId } = req.tenant!;
-
   const existing = await prisma.orderIntegration.findUnique({ where: { orgId } });
   const shopDomain = d.shopDomain || existing?.shopDomain || null;
   if (d.provider === "SHOPIFY") {
@@ -54,7 +49,6 @@ orderIntegrationRouter.put("/", async (req: TenantRequest, res) => {
     }
   }
   const tokenEnc = d.accessToken ? encrypt(d.accessToken) : (existing?.tokenEnc ?? null);
-
   await prisma.$transaction(async (tx) => {
     await tx.orderIntegration.upsert({
       where: { orgId },
@@ -73,7 +67,6 @@ orderIntegrationRouter.put("/", async (req: TenantRequest, res) => {
   });
   res.json({ ok: true });
 });
-
 orderIntegrationRouter.post("/test", async (req: TenantRequest, res) => {
   const provider = await getProvider(req.tenant!.orgId);
   if (!provider) return res.status(400).json({ error: "Integration is disabled or incomplete" });
@@ -85,24 +78,41 @@ orderIntegrationRouter.post("/test", async (req: TenantRequest, res) => {
     throw e;
   }
 });
-
 orderIntegrationRouter.post("/sample-orders", async (req: TenantRequest, res) => {
   const { orgId } = req.tenant!;
   const samples = [
     {
-      orderNumber: "1001", email: "demo.buyer@example.com", phone: "+919999900001",
-      paymentStatus: "paid", fulfillment: "fulfilled", trackingNumber: "DL123456789", carrier: "Delhivery",
-      trackingUrl: "https://www.delhivery.com/track/package/DL123456789", total: "1499.00", currency: "INR",
+      orderNumber: "1001",
+      email: "demo.buyer@example.com",
+      phone: "+919999900001",
+      paymentStatus: "paid",
+      fulfillment: "fulfilled",
+      trackingNumber: "DL123456789",
+      carrier: "Delhivery",
+      trackingUrl: "https://www.delhivery.com/track/package/DL123456789",
+      total: "1499.00",
+      currency: "INR",
       items: [{ title: "Cotton Shirt", qty: 2 }],
     },
     {
-      orderNumber: "1002", email: "demo.buyer@example.com", phone: "+919999900001",
-      paymentStatus: "paid", fulfillment: "unfulfilled", total: "799.00", currency: "INR",
+      orderNumber: "1002",
+      email: "demo.buyer@example.com",
+      phone: "+919999900001",
+      paymentStatus: "paid",
+      fulfillment: "unfulfilled",
+      total: "799.00",
+      currency: "INR",
       items: [{ title: "Running Shoes", qty: 1 }],
     },
     {
-      orderNumber: "1003", email: "other.buyer@example.com", phone: "+919999900002",
-      cancelled: true, paymentStatus: "refunded", fulfillment: "unfulfilled", total: "299.00", currency: "INR",
+      orderNumber: "1003",
+      email: "other.buyer@example.com",
+      phone: "+919999900002",
+      cancelled: true,
+      paymentStatus: "refunded",
+      fulfillment: "unfulfilled",
+      total: "299.00",
+      currency: "INR",
       items: [{ title: "Phone Case", qty: 1 }],
     },
   ];
@@ -115,15 +125,12 @@ orderIntegrationRouter.post("/sample-orders", async (req: TenantRequest, res) =>
   }
   res.json({ ok: true, count: samples.length });
 });
-
-// ---------------- CSV import ----------------
 const MAX_ROWS = 5000;
 const csvUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 2 * 1024 * 1024, files: 1 },
   fileFilter: (_req, file, cb) => cb(null, /\.csv$/i.test(file.originalname)),
 });
-
 function csvOnce(req: TenantRequest, res: Response, next: NextFunction) {
   csvUpload.single("file")(req, res, (err) => {
     if (err instanceof multer.MulterError) {
@@ -134,18 +141,18 @@ function csvOnce(req: TenantRequest, res: Response, next: NextFunction) {
     next();
   });
 }
-
 const EMAIL_OK = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const TRUE_WORDS = new Set(["yes", "true", "1", "y", "cancelled", "canceled"]);
-
 function fulfillmentOf(v: string): "fulfilled" | "partial" | "unfulfilled" {
   const s = v.toLowerCase();
   if (["fulfilled", "shipped", "delivered", "completed", "dispatched"].includes(s)) return "fulfilled";
   if (["partial", "partially shipped", "partially fulfilled"].includes(s)) return "partial";
   return "unfulfilled";
 }
-
-function parseItems(v: string): { title: string; qty: number }[] {
+function parseItems(v: string): {
+  title: string;
+  qty: number;
+}[] {
   return v
     .split(";")
     .map((p) => p.trim())
@@ -156,12 +163,10 @@ function parseItems(v: string): { title: string; qty: number }[] {
       return m ? { title: m[1].slice(0, 100), qty: Number(m[2]) } : { title: p.slice(0, 100), qty: 1 };
     });
 }
-
 orderIntegrationRouter.post("/import", csvOnce, async (req: TenantRequest, res) => {
   const file = req.file;
   if (!file || file.size === 0) return res.status(400).json({ error: "Choose a .csv file (max 2 MB)" });
   const { orgId } = req.tenant!;
-
   let rows: Record<string, string>[];
   try {
     rows = parse(file.buffer.toString("utf8"), {
@@ -177,26 +182,23 @@ orderIntegrationRouter.post("/import", csvOnce, async (req: TenantRequest, res) 
   if (rows.length === 0) return res.status(400).json({ error: "The CSV has no orders" });
   if (rows.length > MAX_ROWS) return res.status(400).json({ error: `Too many rows (max ${MAX_ROWS})` });
   if (!("order_number" in rows[0])) return res.status(400).json({ error: "Missing required column: order_number" });
-
-  const errors: { row: number; error: string }[] = [];
+  const errors: {
+    row: number;
+    error: string;
+  }[] = [];
   const good = new Map<string, Record<string, unknown>>();
-
   rows.forEach((r, idx) => {
-    const row = idx + 2; // row 1 = header
+    const row = idx + 2;
     const bad = (error: string) => void errors.push({ row, error });
-
     const number = (r.order_number ?? "").replace(/^#/, "");
     if (!/^\d{3,8}$/.test(number)) return bad("order_number must be 3 to 8 digits");
-
     const email = (r.email ?? "").toLowerCase();
     const phone = r.phone ?? "";
     if (email && !EMAIL_OK.test(email)) return bad("invalid email");
     if (phone && phone.replace(/\D/g, "").length < 10) return bad("phone needs at least 10 digits");
     if (!email && !phone) return bad("email or phone is required (customer verification needs it)");
-
     const total = r.total ?? "";
     if (total && !/^[0-9.,]{1,20}$/.test(total)) return bad("invalid total");
-
     const url = r.tracking_url ?? "";
     good.set(number, {
       orderNumber: number,
@@ -213,7 +215,6 @@ orderIntegrationRouter.post("/import", csvOnce, async (req: TenantRequest, res) 
       items: parseItems(r.items ?? ""),
     });
   });
-
   const list = [...good.values()];
   for (let i = 0; i < list.length; i += 100) {
     await prisma.$transaction(
@@ -222,11 +223,10 @@ orderIntegrationRouter.post("/import", csvOnce, async (req: TenantRequest, res) 
           where: { orgId_orderNumber: { orgId, orderNumber: String(o.orderNumber) } },
           create: { orgId, ...(o as object) } as never,
           update: o as never,
-        })
-      )
+        }),
+      ),
     );
   }
-
   await prisma.auditLog.create({
     data: {
       orgId,
@@ -238,12 +238,17 @@ orderIntegrationRouter.post("/import", csvOnce, async (req: TenantRequest, res) 
   });
   res.json({ imported: list.length, skipped: errors.length, errors: errors.slice(0, 10) });
 });
-
 orderIntegrationRouter.delete("/local-orders", async (req: TenantRequest, res) => {
   const { orgId } = req.tenant!;
   const r = await prisma.localOrder.deleteMany({ where: { orgId } });
   await prisma.auditLog.create({
-    data: { orgId, actorId: req.auth!.userId, action: "integration.orders_cleared", entity: "LocalOrder", metadata: { deleted: r.count } },
+    data: {
+      orgId,
+      actorId: req.auth!.userId,
+      action: "integration.orders_cleared",
+      entity: "LocalOrder",
+      metadata: { deleted: r.count },
+    },
   });
   res.json({ deleted: r.count });
 });

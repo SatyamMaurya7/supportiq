@@ -1,4 +1,4 @@
-﻿import { redirect } from "next/navigation";
+import { redirect } from "next/navigation";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { AutoRefresh } from "@/components/auto-refresh";
@@ -8,26 +8,23 @@ import { KnowledgeSearch } from "@/components/knowledge-search";
 import { getMe, serverApi } from "@/lib/server-auth";
 import type { KnowledgeDoc } from "@/lib/api";
 import { STAFF } from "@/lib/roles";
-
 const statusStyle: Record<KnowledgeDoc["status"], string> = {
   PROCESSING: "bg-amber-500/15 text-amber-600 dark:text-amber-400",
   READY: "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400",
   FAILED: "bg-red-500/15 text-red-600 dark:text-red-400",
 };
-
 const size = (b: number) =>
   b < 1024 ? `${b} B` : b < 1048576 ? `${Math.round(b / 1024)} KB` : `${(b / 1048576).toFixed(1)} MB`;
-
 export default async function KnowledgePage() {
   const me = await getMe();
   const m = me?.memberships[0];
   if (!me || !m || m.org.status !== "APPROVED") redirect("/dashboard");
-
   const canManage = ["OWNER", "ADMIN", "MANAGER"].includes(m.role);
   const canSearch = STAFF.includes(m.role);
-  const { documents } = await serverApi<{ documents: KnowledgeDoc[] }>("/knowledge/documents");
+  const { documents } = await serverApi<{
+    documents: KnowledgeDoc[];
+  }>("/knowledge/documents");
   const processing = documents.some((d) => d.status === "PROCESSING");
-
   return (
     <div className="space-y-8">
       <AutoRefresh active={processing} />
@@ -72,18 +69,14 @@ export default async function KnowledgePage() {
                   <div className="text-xs text-muted-foreground">
                     {d.sourceType === "FILE" ? d.fileName : "Typed text"}
                   </div>
-                  {d.status === "FAILED" && d.error && (
-                    <div className="mt-1 text-xs text-destructive">{d.error}</div>
-                  )}
+                  {d.status === "FAILED" && d.error && <div className="mt-1 text-xs text-destructive">{d.error}</div>}
                 </td>
                 <td className="px-5 py-4">
                   <Badge className={statusStyle[d.status]}>{d.status}</Badge>
                 </td>
                 <td className="px-5 py-4">{d.status === "READY" ? d.chunkCount : "-"}</td>
                 <td className="px-5 py-4 text-muted-foreground">{size(d.sizeBytes)}</td>
-                <td className="px-5 py-4 text-muted-foreground">
-                  {new Date(d.createdAt).toLocaleDateString("en-IN")}
-                </td>
+                <td className="px-5 py-4 text-muted-foreground">{new Date(d.createdAt).toLocaleDateString("en-IN")}</td>
                 {canManage && (
                   <td className="px-5 py-4">
                     <DocActions id={d.id} status={d.status} />

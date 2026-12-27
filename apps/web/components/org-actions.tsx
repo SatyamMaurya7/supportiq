@@ -3,14 +3,11 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { api, type AdminOrg } from "@/lib/api";
-
 type Next = "APPROVED" | "REJECTED" | "SUSPENDED";
-
 export function OrgActions({ id, status }: { id: string; status: AdminOrg["status"] }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-
   async function change(next: Next) {
     setBusy(true);
     setError("");
@@ -26,7 +23,6 @@ export function OrgActions({ id, status }: { id: string; status: AdminOrg["statu
       setBusy(false);
     }
   }
-
   return (
     <div className="flex flex-wrap items-center justify-end gap-2">
       {status !== "APPROVED" && (
