@@ -6,6 +6,7 @@ import cookieParser from "cookie-parser";
 import { prisma } from "@supportiq/db";
 import { getSecret } from "./lib/jwt";
 import { authRouter } from "./modules/auth/auth.routes";
+import { passwordRouter } from "./modules/auth/password.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { orgRouter } from "./modules/org/org.routes";
 import { teamRouter } from "./modules/team/team.routes";
@@ -41,6 +42,7 @@ app.get("/health", async (_req, res) => {
   }
 });
 app.use("/auth", authRouter);
+app.use("/auth", passwordRouter);
 app.use("/admin", adminRouter);
 app.use("/org", orgRouter);
 app.use("/team", teamRouter);

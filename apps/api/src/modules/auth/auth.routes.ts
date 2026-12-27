@@ -6,6 +6,10 @@ import { prisma, Role } from "@supportiq/db";
 import { signToken, setAuthCookie, clearAuthCookie } from "../../lib/jwt";
 import { requireAuth, type AuthedRequest } from "../../middleware/auth";
 export const authRouter = Router();
+const attempts = new Map<string, { n: number; until: number }>();
+const MAX_TRIES = 5;
+const LOCK_MS = 15 * 60_000;
+
 const limiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 20,
@@ -94,11 +98,18 @@ authRouter.post("/login", limiter, async (req, res) => {
     return res.status(400).json({ error: "Enter a valid email and password" });
   }
   const { email, password } = parsed.data;
+  const rec = attempts.get(email);
+  if (rec && rec.until > Date.now() && rec.n >= MAX_TRIES) {
+    return res.status(429).json({ error: "Too many wrong attempts. Try again in 15 minutes or reset your password." });
+  }
   const user = await prisma.user.findUnique({ where: { email } });
   const ok = await bcrypt.compare(password, user?.passwordHash ?? DUMMY_HASH);
   if (!user || !ok || !user.isActive) {
+    const cur = rec && rec.until > Date.now() ? rec : { n: 0, until: 0 };
+    attempts.set(email, { n: cur.n + 1, until: Date.now() + LOCK_MS });
     return res.status(401).json({ error: "Invalid email or password" });
   }
+  attempts.delete(email);
   setAuthCookie(res, signToken(user.id));
   const full = await prisma.user.findUnique({ where: { id: user.id }, select: userSelect });
   return res.json({ user: full });

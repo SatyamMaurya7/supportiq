@@ -58,12 +58,14 @@ model User {
   isSuperAdmin  Boolean      @default(false)
   isActive      Boolean      @default(true)
   createdAt     DateTime     @default(now())
+  passwordChangedAt DateTime?
 
   memberships   Membership[]
   assignedConversations Conversation[] @relation("ConversationAssignee")
   sentMessages          Message[]      @relation("MessageSender")
   assignedTickets       Ticket[]      @relation("TicketAssignee")
   ticketEvents          TicketEvent[] @relation("TicketEventActor")
+  passwordResets        PasswordReset[]
 }
 
 model Membership {
@@ -342,4 +344,17 @@ model LocalOrder {
   org Organization @relation(fields: [orgId], references: [id], onDelete: Cascade)
 
   @@unique([orgId, orderNumber])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  userId    String
+  tokenHash String    @unique
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }

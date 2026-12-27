@@ -11,13 +11,16 @@ export async function requireAuth(req: AuthedRequest, res: Response, next: NextF
   const token = req.cookies?.[COOKIE_NAME];
   if (!token) return res.status(401).json({ error: "Not authenticated" });
   try {
-    const { sub } = verifyToken(token);
+    const { sub, iat } = verifyToken(token);
     const user = await prisma.user.findUnique({
       where: { id: sub },
-      select: { id: true, isActive: true, isSuperAdmin: true },
+      select: { id: true, isActive: true, isSuperAdmin: true, passwordChangedAt: true },
     });
     if (!user || !user.isActive) {
       return res.status(401).json({ error: "Not authenticated" });
+    }
+    if (user.passwordChangedAt && iat && iat * 1000 < user.passwordChangedAt.getTime()) {
+      return res.status(401).json({ error: "Session expired. Please log in again." });
     }
     req.auth = { userId: user.id, isSuperAdmin: user.isSuperAdmin };
     next();

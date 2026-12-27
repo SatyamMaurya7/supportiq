@@ -11,12 +11,8 @@ export function getSecret(): string {
 export function signToken(userId: string): string {
   return jwt.sign({ sub: userId }, getSecret(), { expiresIn: "8h" });
 }
-export function verifyToken(token: string): {
-  sub: string;
-} {
-  return jwt.verify(token, getSecret()) as {
-    sub: string;
-  };
+export function verifyToken(token: string): { sub: string; iat?: number } {
+  return jwt.verify(token, getSecret()) as { sub: string; iat?: number };
 }
 export function setAuthCookie(res: Response, token: string) {
   res.cookie(COOKIE_NAME, token, {

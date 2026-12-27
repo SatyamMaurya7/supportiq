@@ -10,6 +10,7 @@ export default function LoginPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [show, setShow] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   async function onSubmit(e: React.FormEvent) {
@@ -56,13 +57,19 @@ export default function LoginPage() {
           </label>
           <Input
             id="password"
-            type="password"
+            type={show ? "text" : "password"}
             required
             autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
           />
+          <div className="flex items-center justify-between text-sm">
+            <label className="flex items-center gap-2 text-muted-foreground">
+              <input type="checkbox" checked={show} onChange={(e) => setShow(e.target.checked)} /> Show password
+            </label>
+            <Link href="/forgot-password" className="font-medium text-primary hover:underline">Forgot password?</Link>
+          </div>
         </div>
 
         {error && (
