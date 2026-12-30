@@ -149,13 +149,6 @@ describe("inbox: customers, conversations, messages, realtime", () => {
     await ownerA.patch(`/conversations/${convoA}`).send({ status: "OPEN" }).expect(200);
     await ownerA.post(`/conversations/${convoA}/messages`).send({ body: "back again" }).expect(201);
   });
-  it("dev endpoint simulates a customer message", async () => {
-    const res = await ownerA
-      .post(`/conversations/${convoA}/simulate-customer`)
-      .send({ body: "Hello from customer" })
-      .expect(201);
-    expect(res.body.message.senderType).toBe("CUSTOMER");
-  });
   it("SSE stream delivers own company's events and never another company's", async () => {
     const login = await request(app).post("/auth/login").send({ email: OWNER_A.email, password: PASSWORD }).expect(200);
     const cookie = (login.headers["set-cookie"] as unknown as string[])[0].split(";")[0];

@@ -262,20 +262,3 @@ conversationsRouter.patch("/:id", requireRole(...STAFF_ROLES), async (req: Tenan
   publish(orgId, { type: "conversation.updated", data: updated });
   res.json({ conversation: updated });
 });
-if (process.env.NODE_ENV !== "production") {
-  conversationsRouter.post("/:id/simulate-customer", requireRole(...STAFF_ROLES), async (req: TenantRequest, res) => {
-    const parsed = messageSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
-    const { orgId } = req.tenant!;
-    const convo = await findConvo(orgId, String(req.params.id));
-    if (!convo) return res.status(404).json({ error: "Conversation not found" });
-    if (convo.status === "CLOSED") return res.status(409).json({ error: "Conversation is closed" });
-    const message = await addMessage({
-      orgId,
-      conversationId: convo.id,
-      senderType: SenderType.CUSTOMER,
-      body: parsed.data.body,
-    });
-    res.status(201).json({ message });
-  });
-}

@@ -24,7 +24,6 @@ export function ConversationThread({ conversation, initialMessages, assignees, c
   const [assignee, setAssignee] = useState(conversation.assignedTo?.id ?? "");
   const [text, setText] = useState("");
   const [internal, setInternal] = useState(false);
-  const [sim, setSim] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const bottom = useRef<HTMLDivElement>(null);
@@ -73,22 +72,6 @@ export function ConversationThread({ conversation, initialMessages, assignees, c
       setError(err instanceof Error ? err.message : "Failed to send");
     } finally {
       setBusy(false);
-    }
-  }
-  async function simulate(e: React.FormEvent) {
-    e.preventDefault();
-    if (!sim.trim()) return;
-    try {
-      const res = await api<{
-        message: ChatMessage;
-      }>(`/conversations/${id}/simulate-customer`, {
-        method: "POST",
-        body: JSON.stringify({ body: sim }),
-      });
-      addMessage(res.message);
-      setSim("");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Failed");
     }
   }
   async function patch(body: { status?: "OPEN" | "CLOSED"; assignedToId?: string | null; mode?: "AI" }) {
@@ -247,18 +230,6 @@ export function ConversationThread({ conversation, initialMessages, assignees, c
             </form>
           )}
 
-          {process.env.NODE_ENV !== "production" && !closed && (
-            <form onSubmit={simulate} className="flex gap-2 rounded-md border border-dashed border-border p-3">
-              <Input
-                value={sim}
-                onChange={(e) => setSim(e.target.value)}
-                placeholder="DEV: simulate a message from the customer"
-              />
-              <Button type="submit" variant="outline">
-                Simulate
-              </Button>
-            </form>
-          )}
         </div>
       ) : (
         <p className="border-t border-border p-5 text-sm text-muted-foreground">
