@@ -71,7 +71,7 @@ export default async function CompaniesPage({
               return (
                 <tr key={o.id} className="border-b border-border last:border-0">
                   <td className="px-5 py-4">
-                    <div className="font-semibold">{o.name}</div>
+                    <Link href={`/admin/companies/${o.id}`} className="font-semibold hover:underline">{o.name}</Link>
                     <div className="text-xs text-muted-foreground">
                       {o.category ?? "No category"} · {o._count.memberships} member(s)
                     </div>

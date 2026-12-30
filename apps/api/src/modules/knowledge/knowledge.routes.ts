@@ -8,6 +8,7 @@ import { requireAuth } from "../../middleware/auth";
 import { requireTenant, requireRole, type TenantRequest } from "../../middleware/tenant";
 import { STAFF_ROLES, KB_MANAGE_ROLES } from "../../lib/permissions";
 import { AiError, ingestDocument, deleteDocumentVectors, searchKnowledge } from "../../lib/ai-client";
+import { checkLimit } from "../../lib/plans";
 export const knowledgeRouter = Router();
 knowledgeRouter.use(requireAuth, requireTenant);
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -98,6 +99,13 @@ knowledgeRouter.post("/documents", requireRole(...KB_MANAGE_ROLES), single, asyn
     return res.status(400).json({ error: "Choose a PDF, DOCX, TXT or MD file (max 10 MB)" });
   }
   const { orgId } = req.tenant!;
+  const cap = await checkLimit(orgId, "documents");
+  if (!cap.ok) {
+    return res.status(403).json({
+      error: `Your ${cap.plan} plan allows ${cap.limit} documents. Delete one or ask the platform admin to upgrade.`,
+      code: "plan_limit",
+    });
+  }
   const originalName = Buffer.from(file.originalname, "latin1").toString("utf8");
   const ext = path.extname(originalName).toLowerCase();
   const rawTitle = typeof req.body?.title === "string" ? req.body.title.trim() : "";
@@ -142,6 +150,13 @@ knowledgeRouter.post("/documents/text", requireRole(...KB_MANAGE_ROLES), async (
   if (!parsed.success) return res.status(400).json({ error: parsed.error.issues[0].message });
   const { title, content } = parsed.data;
   const { orgId } = req.tenant!;
+  const cap = await checkLimit(orgId, "documents");
+  if (!cap.ok) {
+    return res.status(403).json({
+      error: `Your ${cap.plan} plan allows ${cap.limit} documents. Delete one or ask the platform admin to upgrade.`,
+      code: "plan_limit",
+    });
+  }
   try {
     const doc = await prisma.knowledgeDocument.create({
       data: {

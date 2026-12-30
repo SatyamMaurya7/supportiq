@@ -8,7 +8,9 @@ import { getSecret } from "./lib/jwt";
 import { authRouter } from "./modules/auth/auth.routes";
 import { passwordRouter } from "./modules/auth/password.routes";
 import { adminRouter } from "./modules/admin/admin.routes";
+import { platformRouter } from "./modules/admin/platform.routes";
 import { orgRouter } from "./modules/org/org.routes";
+import { usageRouter } from "./modules/org/usage.routes";
 import { teamRouter } from "./modules/team/team.routes";
 import { inviteRouter } from "./modules/invite/invite.routes";
 import { customersRouter } from "./modules/customers/customers.routes";
@@ -44,6 +46,7 @@ app.get("/health", async (_req, res) => {
 app.use("/auth", authRouter);
 app.use("/auth", passwordRouter);
 app.use("/admin", adminRouter);
+app.use("/admin", platformRouter);
 app.use("/org", orgRouter);
 app.use("/team", teamRouter);
 app.use("/invites", inviteRouter);
@@ -56,6 +59,7 @@ app.use("/tickets", ticketsRouter);
 app.use("/analytics", analyticsRouter);
 app.use("/integrations/orders", orderIntegrationRouter);
 app.use("/org/widget", widgetSettingsRouter);
+app.use("/org/usage", usageRouter);
 app.use((err: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
   console.error(err);
   res.status(500).json({ error: "Something went wrong" });

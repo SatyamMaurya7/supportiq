@@ -6,6 +6,7 @@ import { prisma, Channel, ConversationMode } from "@supportiq/db";
 import { publish } from "../../lib/events";
 import { AiError, askAssistant, type ChatResult, type ChatTurn } from "../../lib/ai-client";
 import { tryOrderReply } from "../../lib/order-bot";
+import { checkLimit } from "../../lib/plans";
 export const widgetRouter = Router();
 const sha = (s: string) => crypto.createHash("sha256").update(s).digest("hex");
 const msgSelect = {
@@ -101,6 +102,13 @@ async function aiReply(orgId: string, conversationId: string) {
   const order = await tryOrderReply(orgId, conversationId, customerTexts);
   if (order) {
     result = order;
+  } else if (!(await checkLimit(orgId, "aiReplies")).ok) {
+    result = {
+      answer: "Our assistant has reached its monthly limit. A human agent will help you shortly.",
+      needsHuman: true,
+      sources: [],
+      reason: "quota_exceeded",
+    };
   } else {
     try {
       result = await askAssistant(orgId, last.body, history);

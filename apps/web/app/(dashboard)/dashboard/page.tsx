@@ -5,8 +5,9 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { AnalyticsCharts } from "@/components/analytics-charts";
+import { UsageCard } from "@/components/usage-card";
 import { getMe, serverApi } from "@/lib/server-auth";
-import type { Analytics, TicketStatus } from "@/lib/api";
+import type { Analytics, TicketStatus, UsageInfo } from "@/lib/api";
 import { CATEGORY_LABEL, STATUS_LABEL, fmtDuration, statusStyle } from "@/lib/tickets";
 import { cn } from "@/lib/utils";
 const RANGES = [
@@ -35,12 +36,18 @@ export default async function DashboardPage({
 }) {
   const me = (await getMe())!;
   const membership = me.memberships[0];
-  if (me.isSuperAdmin && !membership) redirect("/admin/companies");
+  if (me.isSuperAdmin && !membership) redirect("/admin");
   const status = membership?.org.status;
   const role = membership?.role;
   const canSeeAnalytics = status === "APPROVED" && !!role && ["OWNER", "ADMIN", "MANAGER", "ANALYST"].includes(role);
   const sp = await searchParams;
   const range = sp.range === "today" || sp.range === "30d" || sp.range === "custom" ? sp.range : "7d";
+  let usage: UsageInfo | null = null;
+  if (status === "APPROVED" && (role === "OWNER" || role === "ADMIN")) {
+    try {
+      usage = await serverApi<UsageInfo>("/org/usage");
+    } catch {}
+  }
   let data: Analytics | null = null;
   let loadError = "";
   if (canSeeAnalytics) {
@@ -105,6 +112,8 @@ export default async function DashboardPage({
           </Card>
         </div>
       )}
+
+      {usage && <UsageCard info={usage} />}
 
       {canSeeAnalytics && (
         <>

@@ -293,3 +293,59 @@ export type OrderIntegrationSettings = {
   } | null;
   localOrderCount: number;
 };
+
+export type PlatformOverview = {
+  companies: { total: number; byStatus: Record<"PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED", number> };
+  users: number;
+  conversations: number;
+  tickets: number;
+  documents: number;
+  aiReplies: { thisMonth: number; total: number };
+  topCompanies: { id: string; name: string; aiReplies: number }[];
+};
+
+export type SystemHealth = {
+  api: string;
+  db: string;
+  dbMs: number | null;
+  ai: string;
+  aiMs: number | null;
+  qdrant: string;
+  checkedAt: string;
+};
+
+export type PlanItem = {
+  id: string;
+  name: string;
+  maxMembers: number;
+  monthlyAiReplies: number;
+  maxDocuments: number;
+  _count: { orgs: number };
+};
+
+export type AdminOrgDetail = {
+  organization: {
+    id: string;
+    name: string;
+    slug: string;
+    email: string;
+    website: string | null;
+    category: string | null;
+    status: "PENDING" | "APPROVED" | "REJECTED" | "SUSPENDED";
+    createdAt: string;
+    planId: string | null;
+  };
+  plan: { name: string; maxMembers: number; monthlyAiReplies: number; maxDocuments: number; assigned: boolean };
+  usage: { members: number; documents: number; aiReplies: number };
+  counts: { conversations: number; tickets: number; customers: number };
+  lastActivityAt: string | null;
+  members: { id: string; role: Role; isActive: boolean; user: { name: string; email: string } }[];
+  recentActivity: { id: string; action: string; createdAt: string; actor: string | null }[];
+  plans: { id: string; name: string }[];
+};
+
+export type UsageInfo = {
+  plan: string;
+  limits: { members: number; aiReplies: number; documents: number };
+  usage: { members: number; aiReplies: number; documents: number };
+};  

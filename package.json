@@ -6,6 +6,7 @@
     "dev:api": "pnpm --filter api dev",
     "db:migrate": "pnpm --filter @supportiq/db migrate",
     "db:generate": "pnpm --filter @supportiq/db generate",
+    "seed:plans": "pnpm --filter api seed:plans",
     "infra:up": "docker compose up -d",
     "infra:down": "docker compose down",
     "seed:admin": "pnpm --filter api seed:admin",

@@ -5,6 +5,7 @@ import { requireAuth } from "../../middleware/auth";
 import { requireTenant, requireRole, type TenantRequest } from "../../middleware/tenant";
 import { canAssign } from "../../lib/permissions";
 import { generateToken } from "../../lib/invite-token";
+import { checkLimit } from "../../lib/plans";
 export const teamRouter = Router();
 teamRouter.use(requireAuth, requireTenant);
 const ROLES = ["ADMIN", "MANAGER", "AGENT", "ANALYST"] as const;
@@ -118,6 +119,13 @@ teamRouter.post("/invitations", requireRole(Role.OWNER, Role.ADMIN), async (req:
   });
   if (existing) {
     return res.status(409).json({ error: "This person is already a member of your company" });
+  }
+  const cap = await checkLimit(orgId, "members");
+  if (!cap.ok) {
+    return res.status(403).json({
+      error: `Your ${cap.plan} plan allows ${cap.limit} team members (pending invites included). Ask the platform admin to upgrade.`,
+      code: "plan_limit",
+    });
   }
   const { raw, hash } = generateToken();
   const expiresAt = new Date(Date.now() + INVITE_DAYS * 24 * 60 * 60 * 1000);
