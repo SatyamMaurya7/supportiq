@@ -31,7 +31,7 @@ async function main() {
   console.log(`Test users (${users.length + saUsers.length}):`, [...users, ...saUsers].map((u) => u.email));
 
   if (dryRun) {
-    console.log("\nDry run. Kuch delete nahi hua. Delete karne ke liye: --yes");
+    console.log("\nDry run. Nothing was deleted. Re-run with --yes to delete.");
     return;
   }
 
