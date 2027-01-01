@@ -2,7 +2,7 @@
 
 AI-powered, multi-tenant customer support platform. Each company gets its own workspace with a RAG chatbot trained on its documents, an embeddable website chat widget, a real-time shared inbox with human handover, tickets with full status history, order tracking, and live analytics.
 
-![Dashboard](docs/screenshots/dashboard.png)
+![Dashboard](docs/screenshots/Dashboard.png)
 
 ## What it does
 
@@ -109,8 +109,8 @@ REPLACE_WITH_COUNT tests cover tenant isolation, RBAC and privilege escalation, 
 
 | | |
 |---|---|
-| ![Inbox](docs/screenshots/inbox.png) | ![Widget](docs/screenshots/widget.png) |
-| ![Tickets](docs/screenshots/ticket.png) | ![Knowledge](docs/screenshots/knowledge.png) |
+| ![Inbox](docs/screenshots/Inbox.png) | ![Widget](docs/screenshots/Widget.png) |
+| ![Tickets](docs/screenshots/Ticket.png) | ![Knowledge](docs/screenshots/Knowledge.png) |
 
 ## Known limitations
 
