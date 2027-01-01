@@ -73,35 +73,6 @@ export type AuditEntry = {
     email: string;
   } | null;
 };
-export type Role = Membership["role"];
-export type Member = {
-  id: string;
-  role: Role;
-  isActive: boolean;
-  createdAt: string;
-  user: {
-    id: string;
-    name: string;
-    email: string;
-  };
-};
-export type PendingInvite = {
-  id: string;
-  email: string;
-  role: Role;
-  expiresAt: string;
-  createdAt: string;
-};
-export type AuditEntry = {
-  id: string;
-  action: string;
-  entity: string | null;
-  createdAt: string;
-  actor: {
-    name: string;
-    email: string;
-  } | null;
-};
 export type ChatMessage = {
   id: string;
   conversationId: string;
@@ -183,12 +154,6 @@ export type ChatReply = {
   needsHuman: boolean;
   sources: ChatSource[];
   reason: string;
-};
-export type WidgetSettings = {
-  widgetKey: string;
-  widgetEnabled: boolean;
-  widgetGreeting: string | null;
-  allowedDomains: string[];
 };
 export type WidgetSettings = {
   widgetKey: string;
